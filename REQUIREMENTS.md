@@ -1,3 +1,29 @@
+# Daymark v0.6 — Confirmed requirements (2026-11-21)
+
+## Daily records and averages
+- Missing sleep nights or missing drinking-water days **must not** be silently converted to zero or included in logged-day averages.
+- Today's dashboard reports numerator/denominator as recorded days in 3-, 7- and 30-day windows.
+- Training frequency is expressed as distinct recorded workout days, not elapsed clock time.
+
+## Workout module
+- No live-session timer, Start/Pause/Resume/Stop workout controls, or time-based workout calories.
+- Saving a set on a chosen date automatically stores/uses a completed session for that date; historical edits and supersets remain supported.
+- Training split selector (Push/Pull/Legs) belongs immediately above Add a Set.
+- Move suggested workout focus and muscles ranked by days since trained to their own Recommendations tab.
+- User goal: broader shoulders, bigger biceps/triceps, muscular back; chest and abs secondary; legs proportional maintenance, not dominant recommended focus. Long breaks must resume one manageable split rather than all overdue muscles.
+- Show exercise-volume chart, repetition/set totals, load and historical comparison. Formula: sum of recorded load×reps across working sets, including drop stages; warm-ups omitted. Do not mix `kg_each`, `kg_total`, stack kg, machine levels, or bodyweight values as interchangeable volume units.
+- Muscle stats and workout history should show per-exercise/per-unit volume breakdowns.
+- Validation must focus and visibly highlight any missing mandatory field; show persistent saved confirmation only after successful persistence.
+- Calories: present low-confidence estimated gross calories based on exercise type, sets and repetitions, rather than any recorded workout timer. No validated individual-exercise kcal precision is assumed. Cardio still uses actual treadmill speed/incline/duration.
+
+## Nutrition
+- Water graph: point-and-line trend rather than bars; missing dates are null and do not lower averages.
+
+## Compatibility
+- Retain same IndexedDB database name and schema; never erase older records during code updates.
+
+---
+
 # Daymark consolidated requirements and decision register (0.3)
 
 ## Confirmed product philosophy
@@ -36,7 +62,7 @@
 - Water entry: quick add, custom amount and editable goal.
 - Today combined sleep, protein, water, workout minutes, approximate exercise calories, 3/7/30 day statistics.
 - Current weight reference 60 kg, protein target 120 g/day (user supplied). Starting drinking-water target 2100 mL/day is an editable *35 mL/kg heuristic*, NOT a creatine-specific prescription.
-- Calorie-intake goal left unset by request; exercise calorie-burn and workout frequency goal available but unset until user specifies values.
+- Calorie-intake goal is now available as a daily editable target and stays blank until the user specifies an amount; exercise calorie-burn and workout frequency goals are separate and optional.
 - Body Weight and separate Cardio removed from main navigation.
 - Dark mode available.
 - Study and 24-hour lifestyle time tracking reserved for later specification.
@@ -65,3 +91,14 @@
 - Food library entries may have multiple user-defined categories; past nutrition logs retain a snapshot of categories and nutrient values from when the entry was logged.
 - No IndexedDB schema upgrade is necessary for these optional unindexed fields. The database name remains `daymark-local-v1` and Dexie schema remains version 3.
 - All features must undergo dark-mode visual QA on mobile and desktop as detailed in `THEME_QA.md`.
+
+## v0.6.1 Food library and calorie goal (2026-11-21)
+
+- Add an independently editable **daily calorie intake** goal next to protein and water (blank by default; do not infer a maintenance/bulking/cutting target).
+- Nutrition and Today show consumed kcal, remaining-to-target, and a three-window (3/7/30 logged-day) intake average.
+- Seed 21 Indian everyday-food and clearly named brand-variant records once, without modifying historical logs or existing foods.
+- Per-unit entries: egg, bread slice, chapati, banana; per-gram entries: chicken, cheese, paneer, soya, rice and dry breakfast cereals; per-100 mL milk. All scales are user-editable.
+- Distinguish raw/cooked chicken, cooked rice, dry soya chunks and cereals *without* milk. Source label/variant information must remain visible on food selection.
+- Include small locally hosted images for each food for offline use, with a fallback symbol for custom items.
+- Preserve nutrition source metadata and locally edited values in JSON backups. No IndexedDB schema change is necessary for optional unindexed columns.
+- Every branded value is a current published label/listing snapshot and may differ by flavour, batch or pack. See `FOOD_SOURCES.md`.

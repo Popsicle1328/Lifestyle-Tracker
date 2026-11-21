@@ -1,13 +1,14 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
 import {format,parseISO,subDays,addDays} from 'date-fns';
-import {Area,AreaChart,CartesianGrid,ComposedChart,Line,ReferenceLine,ResponsiveContainer,Tooltip,XAxis,YAxis,Cell,Bar,BarChart,Scatter} from 'recharts';
+import {Area,AreaChart,CartesianGrid,ComposedChart,Line,ReferenceLine,ResponsiveContainer,Tooltip,XAxis,YAxis,Cell,Bar,BarChart} from 'recharts';
 import {Activity,ArrowDownToLine,ArrowLeft,ArrowRight,BedDouble,CalendarDays,Check,ChevronDown,Clock3,CloudOff,Coffee,Download,Dumbbell,Flame,Footprints,Heart,Home,Lock,Menu,Minus,Moon,MoreHorizontal,Plus,RotateCcw,Save,Settings2,ShieldCheck,SlidersHorizontal,Sunrise,Trash2,TrendingUp,Upload,Utensils,Weight,X,ChartNoAxesCombined,Info,FileSpreadsheet,GraduationCap} from 'lucide-react';
 import {db,downloadFile,exportCsv,exportWorkoutCsv,exportNutritionCsv,getPrefs,makeBackup,restoreBackup,savePrefs,upsertSleep,initializeCatalogAndDemo,removeDemo,addDemoOnceMore} from './db';
 import TodayDashboard from './TodayDashboard';
 import NutritionTracker from './Nutrition';
 import GoalsSettings from './GoalsSettings';
 import {analyzeSleepFluctuations,median} from './sleepAnalysis';
+import {paddedDomain,hourTicks,clockCoordinate,sleepGradientStops} from './sleepChartScale';
 import WorkoutTracker from './Workout';
 import {activeMinutes} from './workoutLogic';
 import {dateForNight,dateKey,enrich,gradient,lastNDates,localDateTimeToIso,minutesLabel,shortDuration,timeOf,toLocalInput} from './logic';
@@ -32,20 +33,84 @@ function ChartTooltip({active,payload,label,prefs}:{active?:boolean;payload?:Arr
  </div>;
 }
 function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;mode:'duration'|'timing'}){
- const [endOffset,setEndOffset]=useState(0); const [days,setDays]=useState(14);
+ const [endOffset,setEndOffset]=useState(0);
+ const [days,setDays]=useState(14);
  const endDate=dateKey(subDays(today(),endOffset));
- const data=useMemo(()=>lastNDates(endDate,days).map(date=>{const r=records.find(x=>x.sleepDate===date);return {date,label:fmtDate(date,'MMM d'),complete:!!r?.wakeup,bedMinutes:r?.bedMinutes??null,estimatedMinutes:r?.estimatedMinutes??null,bedTimeLabel:r?timeOf(r.bedtime):'',wakeTimeLabel:r?.wakeup?timeOf(r.wakeup):'',colour:gradient(r?.estimatedMinutes??null,prefs),bedHour:r?.wakeup?r.bedHour:null,wakeHour:r?.wakeup?r.wakeHour:null};}),[endDate,days,records,prefs]);
- const completed=data.filter(d=>d.complete);
- const tickHours=(v:number)=>{const hour=((Math.round(v)%24)+24)%24;return `${hour.toString().padStart(2,'0')}:00`};
- const durationMax=Math.max(12,Math.ceil(Math.max(...completed.map(d=>(d.bedMinutes??0)/60),10)+1));
- const plotted=data.map((d,i)=>({...d,range:d.bedHour!==null&&d.wakeHour!==null?[d.bedHour,d.wakeHour]:null,...Object.fromEntries(Array.from({length:data.length-1},(_,k)=>['seg'+k,(i===k||i===k+1)?d.estimatedMinutes:null]))}));
- const [timingMin,timingMax]=[Math.min(18,...completed.map(d=>d.bedHour??18)),Math.max(40,...completed.map(d=>d.wakeHour??40))];
- return <div className="graph-card">
-  <div className="section-head"><div><div className="eyebrow">{mode==='duration'?'SLEEP DURATION':'SLEEP RHYTHM'}</div><h3>{mode==='duration'?'How long did you rest?':'When are you sleeping?'}</h3><p>{mode==='duration'?'Your actual time in bed vs. your adjusted sleep estimate.':'Bedtime and wake-up plotted across each night. Shaded space = time in bed.'}</p></div><div className="chart-range"><button aria-label="Earlier nights" onClick={()=>setEndOffset(v=>v+days)}><ArrowLeft size={17}/></button><span>{fmtDate(data[0].date)} – {fmtDate(data[data.length-1].date)}</span><button aria-label="Later nights" disabled={!endOffset} onClick={()=>setEndOffset(v=>Math.max(0,v-days))}><ArrowRight size={17}/></button></div></div>
-  <div className="graph-options"><div className="legend"><span><i style={{background:mode==='duration'?'#8178d3':'#8178d3'}}/> {mode==='duration'?'Time in bed':'Bedtime'}</span><span><i style={{background:mode==='duration'?'linear-gradient(90deg,#ec616c,#eab64a,#3bb894)':'#e7a56b'}}/>{mode==='duration'?'Adjusted estimate':'Wake-up'}</span></div><select aria-label="Chart range" value={days} onChange={e=>{setDays(Number(e.target.value));setEndOffset(0)}}><option value="14">14 days</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option></select></div>
-  <div className="chart-overflow"><div className="chart-inner" style={{minWidth:days>14?Math.max(680,days*43):'100%',height:285}}>
-  <ResponsiveContainer width="100%" height="100%">{mode==='duration'?<ComposedChart data={plotted} margin={{top:18,right:14,bottom:0,left:-12}}><CartesianGrid stroke="#e9eaf2" vertical={false} strokeDasharray="3 4"/><XAxis dataKey="label" interval={days>14?2:1} tickLine={false} axisLine={false} tick={{fill:'#9596a9',fontSize:11}} dy={10}/><YAxis domain={[0,durationMax*60]} tickFormatter={v=>`${Math.round(v/60)}h`} ticks={Array.from({length:Math.floor(durationMax/2)+1},(_,i)=>i*120)} tickLine={false} axisLine={false} tick={{fill:'#9596a9',fontSize:11}}/><Tooltip content={<ChartTooltip prefs={prefs}/>} /><ReferenceLine y={prefs.idealMinMinutes} stroke="#55b99d" strokeDasharray="5 5" strokeOpacity={.5}/><ReferenceLine y={prefs.idealMaxMinutes} stroke="#55b99d" strokeDasharray="5 5" strokeOpacity={.5}/><Line type="monotone" dataKey="bedMinutes" name="In bed" stroke="#8677dc" strokeWidth={2.7} dot={{r:3,fill:'#8677dc',stroke:'#fff',strokeWidth:1.5}} connectNulls={false} activeDot={{r:6}}/>{data.slice(0,-1).map((d,i)=>{const nxt=data[i+1];return d.complete&&nxt.complete?<Line key={i} type="linear" dataKey={'seg'+i} name="Adjusted" stroke={gradient(Math.round(((d.estimatedMinutes??0)+(nxt.estimatedMinutes??0))/2),prefs)} strokeWidth={2.8} dot={false} connectNulls={false} isAnimationActive={false} legendType="none" tooltipType="none"/>:null})}<Scatter data={completed.map(d=>({...d,estimatedMinutes:d.estimatedMinutes}))} dataKey="estimatedMinutes" shape={(props:any)=>{const {cx,cy,payload}=props;return <circle cx={cx} cy={cy} r={5} fill={payload.colour} stroke="white" strokeWidth={1.8}/>}} /></ComposedChart>:<ComposedChart data={plotted} margin={{top:18,right:14,bottom:0,left:-12}}><CartesianGrid stroke="#e9eaf2" vertical={false} strokeDasharray="3 4"/><XAxis dataKey="label" interval={days>14?2:1} tickLine={false} axisLine={false} tick={{fill:'#9596a9',fontSize:11}} dy={10}/><YAxis domain={[Math.floor(timingMin)-1,Math.ceil(timingMax)+1]} tickCount={8} tickFormatter={tickHours} tickLine={false} axisLine={false} tick={{fill:'#9596a9',fontSize:11}}/><Tooltip content={<ChartTooltip prefs={prefs}/>} /><Area type="monotone" dataKey="range" stroke="none" fill="#c4bbf4" fillOpacity={0.24} connectNulls={false} isAnimationActive={false}/><Line type="monotone" dataKey="wakeHour" name="Wake-up" stroke="#e6a26b" strokeWidth={2.5} dot={{r:3,fill:'#e6a26b'}} connectNulls={false}/><Line type="monotone" dataKey="bedHour" name="Bedtime" stroke="#8178d3" strokeWidth={2.5} dot={{r:3,fill:'#8178d3'}} connectNulls={false}/></ComposedChart>}</ResponsiveContainer>
-  </div></div><div className="chart-foot"><span><Info size={13}/> {mode==='duration'?'Point colour reflects the adjusted duration.':'Clock values run beyond midnight to keep overnight times continuous.'}</span><span>Swipe horizontally for wider ranges</span></div>
+ const data=useMemo(()=>lastNDates(endDate,days).map(date=>{
+  const r=records.find(x=>x.sleepDate===date);
+  return {
+   date,label:fmtDate(date,'MMM d'),complete:!!r?.wakeup,
+   bedMinutes:r?.wakeup?r.bedMinutes:null,
+   estimatedMinutes:r?.wakeup?r.estimatedMinutes:null,
+   bedTimeLabel:r?timeOf(r.bedtime):'',wakeTimeLabel:r?.wakeup?timeOf(r.wakeup):'',
+   colour:gradient(r?.wakeup?r.estimatedMinutes:null,prefs),
+   bedHour:r?.wakeup?r.bedHour:null,wakeHour:r?.wakeup?r.wakeHour:null,
+   range:r?.wakeup&&r.bedHour!==null&&r.wakeHour!==null?[r.bedHour,r.wakeHour]:null,
+  };
+ }),[endDate,days,records,prefs]);
+ const complete=data.filter(d=>d.complete);
+ const durationRange=paddedDomain(data.flatMap(d=>[d.bedMinutes,d.estimatedMinutes]),60,[0,720]);
+ const durationDomain:[number,number]=[Math.max(0,durationRange[0]),durationRange[1]];
+ const timingDomain=paddedDomain(data.flatMap(d=>[d.bedHour,d.wakeHour]),1,[20,36]);
+ const durationTicks=hourTicks(durationDomain,60);
+ const timingTicks=hourTicks(timingDomain,1);
+ const colourStops=sleepGradientStops(durationDomain,[prefs.redLowMinutes,prefs.yellowLowMinutes,prefs.idealMinMinutes,prefs.idealMaxMinutes,prefs.yellowHighMinutes,prefs.redHighMinutes],v=>gradient(v,prefs));
+ const tickFont={fill:'var(--sleep-chart-axis)',fontSize:11};
+ const cursor={stroke:'var(--sleep-chart-crosshair)',strokeDasharray:'4 3',strokeWidth:1.4};
+ return <div className="graph-card sleep-graph-revised">
+  <div className="section-head"><div>
+   <div className="eyebrow">{mode==='duration'?'SLEEP DURATION':'SLEEP RHYTHM'}</div>
+   <h3>{mode==='duration'?'How long did you rest?':'When are you sleeping?'}</h3>
+   <p>{mode==='duration'?'Time in bed and a continuous, colour-graded adjusted estimate.':'Bedtime and wake-up by assigned sleep date. Shaded area = time in bed.'}</p>
+  </div><div className="chart-range">
+   <button aria-label="Earlier nights" onClick={()=>setEndOffset(v=>v+days)}><ArrowLeft size={17}/></button>
+   <span>{fmtDate(data[0].date)} – {fmtDate(data[data.length-1].date)}</span>
+   <button aria-label="Later nights" disabled={!endOffset} onClick={()=>setEndOffset(v=>Math.max(0,v-days))}><ArrowRight size={17}/></button>
+  </div></div>
+  <div className="graph-options"><div className="legend">
+   <span><i style={{background:'#8677dc'}}/> {mode==='duration'?'Time in bed':'Bedtime'}</span>
+   <span><i style={{background:mode==='duration'?'linear-gradient(90deg,#ef6067,#f1b94b,#40b995,#f1b94b,#ef6067)':'#e6a26b'}}/>{mode==='duration'?'Adjusted estimate':'Wake-up'}</span>
+  </div><select aria-label="Chart range" value={days} onChange={e=>{setDays(Number(e.target.value));setEndOffset(0)}}>
+   <option value="14">14 days</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option>
+  </select></div>
+  <div className="chart-overflow"><div className="chart-inner" style={{minWidth:Math.max(644,days*46),height:310}}>
+   <ResponsiveContainer width="100%" height="100%">
+    {mode==='duration'?<ComposedChart data={data} margin={{top:18,right:24,bottom:12,left:3}}>
+     <defs><linearGradient id="sleep-adjusted-vertical-gradient" x1="0%" y1="100%" x2="0%" y2="0%">
+      {colourStops.map((stop,i)=><stop key={i} offset={stop.offset} stopColor={stop.color}/>)}
+     </linearGradient></defs>
+     <CartesianGrid stroke="var(--sleep-chart-grid)" horizontal vertical strokeDasharray="3 5"/>
+     <XAxis dataKey="label" interval={0} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9}/>
+     <YAxis domain={durationDomain} allowDataOverflow ticks={durationTicks} tickFormatter={value=>`${Number(value)/60}h`} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} width={49}/>
+     <Tooltip content={<ChartTooltip prefs={prefs}/>} cursor={cursor} isAnimationActive={false}/>
+     <ReferenceLine y={prefs.idealMinMinutes} stroke="var(--sleep-ideal-line)" strokeDasharray="5 5" strokeOpacity={0.7}/>
+     <ReferenceLine y={prefs.idealMaxMinutes} stroke="var(--sleep-ideal-line)" strokeDasharray="5 5" strokeOpacity={0.7}/>
+     <Line type="linear" dataKey="bedMinutes" name="Time in bed" stroke="#8677dc" strokeWidth={2.7} connectNulls={true} isAnimationActive={false}
+      dot={{r:3.8,fill:'#8677dc',stroke:'var(--sleep-chart-dot-border)',strokeWidth:1.5}} activeDot={{r:7,strokeWidth:2,stroke:'var(--sleep-chart-dot-border)'}}/>
+     <Line type="linear" dataKey="estimatedMinutes" name="Adjusted estimate" stroke="url(#sleep-adjusted-vertical-gradient)" strokeWidth={3.3} connectNulls={true} isAnimationActive={false}
+      dot={(props:any)=>{
+       const {cx,cy,payload}=props;
+       return Number.isFinite(cx)&&Number.isFinite(cy)?<circle key={`adjusted-${payload?.date??cx}`} cx={cx} cy={cy} r={4.6} fill={payload?.colour??'#8178d3'} stroke="var(--sleep-chart-dot-border)" strokeWidth={1.5}/>:<g/>;
+      }} activeDot={{r:7,stroke:'var(--sleep-chart-dot-border)',strokeWidth:2}}/>
+    </ComposedChart>:<ComposedChart data={data} margin={{top:18,right:24,bottom:12,left:4}}>
+     <CartesianGrid stroke="var(--sleep-chart-grid)" horizontal vertical strokeDasharray="3 5"/>
+     <XAxis dataKey="label" interval={0} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9}/>
+     <YAxis domain={timingDomain} allowDataOverflow ticks={timingTicks} tickFormatter={clockCoordinate} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} width={92}/>
+     <Tooltip content={<ChartTooltip prefs={prefs}/>} cursor={cursor} isAnimationActive={false}/>
+     <Area type="linear" dataKey="range" stroke="none" fill="var(--sleep-chart-range)" fillOpacity={0.25} connectNulls={false} isAnimationActive={false}/>
+     <Line type="linear" dataKey="wakeHour" name="Wake-up" stroke="#e6a26b" strokeWidth={2.8} connectNulls={false} isAnimationActive={false}
+      dot={{r:4,fill:'#e6a26b',stroke:'var(--sleep-chart-dot-border)',strokeWidth:1.5}} activeDot={{r:7,stroke:'var(--sleep-chart-dot-border)',strokeWidth:2}}/>
+     <Line type="linear" dataKey="bedHour" name="Bedtime" stroke="#9986f0" strokeWidth={2.8} connectNulls={false} isAnimationActive={false}
+      dot={{r:4,fill:'#9986f0',stroke:'var(--sleep-chart-dot-border)',strokeWidth:1.5}} activeDot={{r:7,stroke:'var(--sleep-chart-dot-border)',strokeWidth:2}}/>
+    </ComposedChart>}
+   </ResponsiveContainer>
+  </div></div>
+  <div className="chart-foot"><span><Info size={13}/>
+    {complete.length?mode==='duration'
+     ?`Visible Y-range: ${minutesLabel(Math.round(durationDomain[0]))}–${minutesLabel(Math.round(durationDomain[1]))}; one-hour margin. Lines may bridge unlogged dates, without creating records.`
+     :`Visible Y-range: ${clockCoordinate(timingDomain[0])} to ${clockCoordinate(timingDomain[1])}; one-hour margin around plotted times.`
+     :'No completed sleep records in this date range.'}
+   </span><span>Tap/hover a point for its date, bedtime, wake-up and duration · Swipe for older dates</span></div>
   {mode==='duration'&&<div className="scale"><div className="scale-bar"/><div className="scale-legend"><span>Too little</span><span>Ideal {prefs.idealMinMinutes/60}–{prefs.idealMaxMinutes/60}h</span><span>Too much</span></div></div>}
  </div>;
 }
@@ -132,7 +197,7 @@ function App(){
     <div className="sidebar-section-label inner">TRACKERS</div>{moduleList.map(([id,name,icon])=><button key={id} className={'nav-item '+(tab===id?'active':'')+(id==='study'?' muted':'')} onClick={()=>nav(id)}>{icon}<span>{name}</span>{id==='study'?<Lock size={13} className="lock-icon"/>:<span className="active-indicator"/>}</button>)}</nav>
    <div className="sidebar-bottom"><button className={'nav-item '+(tab==='settings'?'active':'')} onClick={()=>nav('settings')}><Settings2 size={19}/> Settings & backup</button>
     <button className="theme-control" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='light'?<Moon size={17}/>:<Sunrise size={17}/>} {theme==='light'?'Switch to dark mode':'Switch to light mode'}</button>
-    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>Daymark v0.4 - Sleep / Workout / Nutrition</small>
+    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>Daymark v0.6.1 - Sleep / Workout / Nutrition</small>
    </div></aside>
   <main className="main"><header className="topbar"><button aria-label="Toggle navigation" className="hamburger" onClick={()=>setShowMobileMenu(v=>!v)}><Menu size={22}/></button>
    <div className="breadcrumbs">DAYMARK <span>/</span> {displayTitle.toUpperCase()}</div><div className="header-right"><button className="header-theme" aria-label="Toggle dark mode" title="Change theme" onClick={()=>setTheme(t=>t==='light'?'dark':'light')}>{theme==='light'?<Moon size={18}/>:<Sunrise size={18}/>}</button><Pill tone="green"><span className="tiny-dot"/> Local-first</Pill><div className="avatar">D</div></div></header>

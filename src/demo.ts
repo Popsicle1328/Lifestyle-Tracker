@@ -41,7 +41,8 @@ export function createDemoData(now=new Date()){
   const pauses=index===5?[{startedAt:at(day,18,35),endedAt:at(day,18,41)}]:[];
   workoutSessions.push({id,date:date(day),startedAt,endedAt,status:'completed',pauses,bodyWeightKg:70,notes:'DEMO ONLY — uses an illustrative 70 kg body mass. Replace with your own records.',createdAt:startedAt,updatedAt:endedAt,isDemo:true});
   const group=layouts[index%layouts.length];
-  group.forEach(([exerciseId,count,weight,reps,unit],exerciseIndex)=>{
+  group.forEach((entry,exerciseIndex)=>{
+   const [exerciseId,count,weight,reps,unit]=entry;
    for(let n=0;n<count;n++){
     const minutes=5+exerciseIndex*15+n*3;
     const completedAt=at(day,18+Math.floor(minutes/60),5+minutes%60);

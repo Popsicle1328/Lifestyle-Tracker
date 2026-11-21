@@ -3,6 +3,7 @@ import {z} from 'zod';
 import {DEFAULT_PREFS,type Preferences,type SleepRecord,type ExerciseDefinition,type WorkoutSession,type WorkoutSet,type CardioInterval,type AppMeta,type FoodDefinition,type FoodLog,type WaterLog,type NutritionPrefs,DEFAULT_NUTRITION_PREFS} from './models';
 import {checkInterval} from './logic';
 import {createDemoData,initialExercises} from './demo';
+import {makeStarterFoods} from './foodCatalog';
 class DaymarkDB extends Dexie {
  sleep!:EntityTable<SleepRecord,'id'>;preferences!:EntityTable<Preferences,'id'>;
  exercises!:EntityTable<ExerciseDefinition,'id'>;workoutSessions!:EntityTable<WorkoutSession,'id'>;
@@ -26,7 +27,18 @@ export async function upsertSleep(rec:SleepRecord){
  await db.sleep.put(rec);
 }
 export async function initializeCatalogAndDemo(){
- await db.transaction('rw',[db.exercises,db.sleep,db.workoutSessions,db.workoutSets,db.cardioIntervals,db.appMeta],async()=>{
+ await db.transaction('rw',[db.exercises,db.sleep,db.workoutSessions,db.workoutSets,db.cardioIntervals,db.appMeta,db.foods],async()=>{
+  // Seed only once. The food library is opt-editable and does not overwrite a user's existing foods.
+  if(!await db.appMeta.get('starterFoods202611')){
+   const existingNames=new Set((await db.foods.toArray()).map(f=>f.name.trim().toLocaleLowerCase()));
+   const now=new Date().toISOString();
+   for(const preset of makeStarterFoods(now)){
+    if(!await db.foods.get(preset.id)&&!existingNames.has(preset.name.trim().toLocaleLowerCase())){
+     await db.foods.add(preset);existingNames.add(preset.name.trim().toLocaleLowerCase());
+    }
+   }
+   await db.appMeta.put({id:'starterFoods202611',value:now});
+  }
   // In-place upgrade without overwriting any user's records or edited catalog entries.
   for(const exercise of initialExercises)if(!await db.exercises.get(exercise.id))await db.exercises.add(exercise);
   if(await db.appMeta.get('demoInitialized'))return;
@@ -62,8 +74,8 @@ const sessionSchema=z.object({id:z.string(),date:z.string(),startedAt:z.string()
 const setSchema=z.object({id:z.string(),sessionId:z.string(),exerciseId:z.string(),sequence:z.number().int(),weight:z.number().nullable(),reps:z.number().int(),unit,completedAt:z.string(),startedAt:z.string().nullable(),setKind:z.enum(['working','warmup','dropset']),dropStages:z.array(z.object({weight:z.number(),reps:z.number(),unit,at:z.string()})),supersetGroupId:z.string().nullable(),effort:z.enum(['normal','near_failure','failure']).nullable(),notes:z.string(),isDemo:z.boolean().optional(),timestampSource:z.enum(['automatic','grouped','manual']).optional()});
 const cardioSchema=z.object({id:z.string(),sessionId:z.string(),kind:z.literal('incline_treadmill'),startedAt:z.string(),endedAt:z.string(),durationMinutes:z.number(),speedKmh:z.number(),inclinePercent:z.number(),bodyWeightKg:z.number().nullable(),isDemo:z.boolean().optional()});
 const nutrient=z.number().finite().min(0).max(1000000);
-const foodSnapshotSchema=z.object({name:z.string().min(1),portionAmount:z.number().positive(),portionUnit:z.string().min(1),calories:nutrient,protein:nutrient,carbs:nutrient,fat:nutrient,categories:z.array(z.string()).optional()});
-const foodSchema=foodSnapshotSchema.extend({id:z.string().min(1),createdAt:z.string(),updatedAt:z.string(),isArchived:z.boolean().optional()});
+const foodSnapshotSchema=z.object({name:z.string().min(1),portionAmount:z.number().positive(),portionUnit:z.string().min(1),calories:nutrient,protein:nutrient,carbs:nutrient,fat:nutrient,categories:z.array(z.string()).optional(),imageKey:z.string().optional()});
+const foodSchema=foodSnapshotSchema.extend({id:z.string().min(1),createdAt:z.string(),updatedAt:z.string(),isArchived:z.boolean().optional(),brand:z.string().optional(),sourceKind:z.enum(['generic','brand','third_party','custom']).optional(),sourceLabel:z.string().optional(),sourceUrl:z.string().url().optional(),portionNote:z.string().optional()});
 const foodLogSchema=z.object({id:z.string(),date:z.string(),foodId:z.string(),portions:z.number().positive(),foodSnapshot:foodSnapshotSchema,at:z.string(),note:z.string()});
 const waterLogSchema=z.object({id:z.string(),date:z.string(),amountMl:z.number().positive(),at:z.string()});
 const nutritionPrefSchema=z.object({id:z.literal('main'),calorieTarget:nutrient.nullable(),proteinTarget:nutrient.nullable(),carbsTarget:nutrient.nullable(),fatTarget:nutrient.nullable(),waterTargetMl:nutrient.nullable(),bodyWeightKg:nutrient.nullable().optional(),workoutDaysPerWeek:z.number().min(0).max(7).nullable().optional(),calorieBurnTarget:nutrient.nullable().optional()});
@@ -87,7 +99,7 @@ export async function restoreBackup(input:unknown){
  if(sets.some(s=>!sessionIds.has(s.sessionId)||!exerciseIds.has(s.exerciseId))||cardio.some(c=>!sessionIds.has(c.sessionId))||foodLogs.some(f=>!new Set(foods.map(x=>x.id)).has(f.foodId)))throw Error('Backup contains orphaned workout records.');
  await db.transaction('rw',[db.sleep,db.preferences,db.exercises,db.workoutSessions,db.workoutSets,db.cardioIntervals,db.appMeta,db.foods,db.foodLogs,db.waterLogs,db.nutritionPrefs],async()=>{
   await Promise.all([db.sleep.clear(),db.exercises.clear(),db.workoutSessions.clear(),db.workoutSets.clear(),db.cardioIntervals.clear(),db.foods.clear(),db.foodLogs.clear(),db.waterLogs.clear()]);
-  await db.sleep.bulkAdd(parsed.sleep);await db.preferences.put(parsed.preferences);await db.exercises.bulkAdd(exercises);await db.workoutSessions.bulkAdd(sessions);await db.workoutSets.bulkAdd(sets);await db.cardioIntervals.bulkAdd(cardio);await db.nutritionPrefs.put(nutritionPrefs);await db.foods.bulkAdd(foods);await db.foodLogs.bulkAdd(foodLogs);await db.waterLogs.bulkAdd(waterLogs);await db.appMeta.put({id:'demoInitialized',value:'restored'});
+  await db.sleep.bulkAdd(parsed.sleep);await db.preferences.put(parsed.preferences);await db.exercises.bulkAdd(exercises);await db.workoutSessions.bulkAdd(sessions);await db.workoutSets.bulkAdd(sets);await db.cardioIntervals.bulkAdd(cardio);await db.nutritionPrefs.put(nutritionPrefs);await db.foods.bulkAdd(foods);await db.foodLogs.bulkAdd(foodLogs);await db.waterLogs.bulkAdd(waterLogs);await db.appMeta.put({id:'demoInitialized',value:'restored'});await db.appMeta.delete('starterFoods202611');
  });
  return {sleep:parsed.sleep.length,sessions:sessions.length};
 }

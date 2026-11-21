@@ -1,4 +1,5 @@
 import type {WorkoutSession,WorkoutSet,CardioInterval,ExerciseDefinition,LoadUnit} from './models';
+import {estimateResistanceKcal} from './workoutMetrics';
 export function activeMinutes(session:WorkoutSession,nowISO=new Date().toISOString()):number {
  const end=Date.parse(session.endedAt??nowISO);
  const started=Date.parse(session.startedAt);
@@ -25,12 +26,11 @@ export function treadmillKcal(massKg:number|null,speedKmh:number,gradePercent:nu
  const vo2=3.5+0.1*speedMMin+1.8*speedMMin*(gradePercent/100);
  return Math.round(vo2*massKg*minutes/200);
 }
-export function totalSessionKcal(session:WorkoutSession,cardio:CardioInterval[]):number|null {
+/** Never use workout start/end timestamps to estimate calories. */
+export function totalSessionKcal(session:WorkoutSession,cardio:CardioInterval[],sets:WorkoutSet[]=[],exercises:ExerciseDefinition[]=[]):number|null {
  if(session.bodyWeightKg===null)return null;
- const minutes=activeMinutes(session);
- const treadmillMinutes=cardio.reduce((sum,c)=>sum+c.durationMinutes,0);
- const resistance=estimatedGrossKcal(session.bodyWeightKg,Math.max(0,minutes-treadmillMinutes),3.5)??0;
- const walking=cardio.reduce((sum,c)=>sum+(treadmillKcal(c.bodyWeightKg??session.bodyWeightKg,c.speedKmh,c.inclinePercent,c.durationMinutes)??0),0);
+ const resistance=estimateResistanceKcal(sets.filter(s=>s.sessionId===session.id),exercises,session.bodyWeightKg)??0;
+ const walking=cardio.filter(c=>c.sessionId===session.id).reduce((sum,c)=>sum+(treadmillKcal(c.bodyWeightKg??session.bodyWeightKg,c.speedKmh,c.inclinePercent,c.durationMinutes)??0),0);
  return resistance+walking;
 }
 export function activeDaysForMuscle(sessions:WorkoutSession[],sets:WorkoutSet[],exercises:ExerciseDefinition[],muscle:string,includeSecondary=false){

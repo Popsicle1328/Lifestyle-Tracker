@@ -219,3 +219,128 @@ html[data-theme='dark'] .insight-row strong,html[data-theme='dark'] .history td 
 html[data-theme='dark'] .modal strong,html[data-theme='dark'] .today-table tbody th{color:#f1edff!important}
 html[data-theme='dark'] .action-primary:disabled{background:#4b5366!important;color:#ced1dd!important}
 html[data-theme='dark'] .btn.danger{background:#4a303b!important;color:#ffc1c4!important}
+/* v0.5: Comparable exercise history — side-by-side cards on all viewports. */
+.exercise-comparison{margin-top:18px;--comparison-border:#e3e7f1;--comparison-bg:#fcfbff;--comparison-sub:#66748a;--comparison-fg:#34445d}
+.exercise-comparison .section-head h3{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.comparison-muscles{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 19px}
+.comparison-muscles span{border-radius:999px;background:#eeeaff;color:#6d5ab3;font-weight:800;font-size:11px;padding:6px 11px}
+.comparison-three-scroll{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:8px;scrollbar-width:thin}
+.comparison-three{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:13px;min-width:0}
+.comparison-session{border:1px solid var(--comparison-border);border-radius:15px;overflow:hidden;background:var(--comparison-bg);min-width:0}
+.comparison-session-title{padding:12px 13px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;background:#f0edff;border-bottom:1px solid var(--comparison-border)}
+.comparison-session-title strong{font-size:12px;color:#594ba0}.comparison-session-title small{font-size:10px;color:#65728b}
+.comparison-set-table{border-collapse:collapse;width:100%;font-size:11px;text-align:left;color:var(--comparison-fg)}
+.comparison-set-table th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:#68758b;background:transparent;padding:10px 10px 7px;white-space:nowrap}
+.comparison-set-table td{padding:9px 10px;border-top:1px solid var(--comparison-border);vertical-align:top}
+.comparison-set-table td:first-child{font-weight:800}.comparison-tag,.comparison-stage{display:block;font-size:9px;margin-top:4px;font-weight:500;color:var(--comparison-sub)}
+.comparison-empty{font-size:11px;color:var(--comparison-sub);padding:16px 13px;line-height:1.5}
+.comparison-related-heading{display:flex;justify-content:space-between;align-items:start;gap:15px;margin:25px 0 13px}
+.comparison-related-heading h4{font-size:16px;margin:4px 0 5px;color:#34445d}.comparison-related-heading p{font-size:11px;line-height:1.55;color:var(--comparison-sub)}
+.comparison-related-list{display:grid;gap:10px}.comparison-related-item{border:1px solid var(--comparison-border);background:var(--comparison-bg);border-radius:13px;padding:13px}
+.comparison-related-title{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:11px}.comparison-related-title strong{display:block;font-size:12px;color:#3e466a}
+.comparison-related-title small{display:block;font-size:10px;color:var(--comparison-sub);margin-top:4px}.comparison-related-title button{white-space:nowrap}
+.comparison-related-history{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.comparison-related-day{border:1px solid var(--comparison-border);background:#fff;border-radius:9px;padding:9px;min-width:0}
+.comparison-related-day span{display:block;font-size:10px;color:var(--comparison-sub);margin-bottom:5px}.comparison-related-day strong{display:block;font-size:11px;line-height:1.5;color:var(--comparison-fg);overflow-wrap:anywhere}
+.comparison-show-more{border:1px solid var(--comparison-border);background:#f2efff;color:#5c52a3;padding:10px 15px;border-radius:10px;font-weight:800;font-size:11px;margin-top:12px}
+.comparison-unlogged{margin:18px 0 8px;border-top:1px solid var(--comparison-border);padding-top:13px;color:var(--comparison-sub);font-size:11px}
+.comparison-unlogged summary{cursor:pointer;font-weight:800}.comparison-unlogged div{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.comparison-unlogged button{display:flex;align-items:center;gap:5px;background:var(--comparison-bg);border:1px solid var(--comparison-border);border-radius:9px;padding:8px 10px;color:var(--comparison-fg);font-size:11px}
+@media(max-width:850px){.comparison-three{min-width:720px}.comparison-related-history{grid-template-columns:1fr}.comparison-related-title{align-items:start}}
+html[data-theme='dark'] .exercise-comparison{--comparison-border:#485471;--comparison-bg:#222f45;--comparison-sub:#bbc9e0;--comparison-fg:#f0ecff}
+html[data-theme='dark'] .comparison-muscles span{background:#3b345d;color:#e5d9ff}
+html[data-theme='dark'] .comparison-session-title{background:#342e53;border-color:var(--comparison-border)}
+html[data-theme='dark'] .comparison-session-title strong,html[data-theme='dark'] .comparison-related-heading h4,html[data-theme='dark'] .comparison-related-title strong{color:#f3ebff!important}
+html[data-theme='dark'] .comparison-set-table th{color:#cbd2e6!important;background:transparent!important}
+html[data-theme='dark'] .comparison-set-table td{color:var(--comparison-fg);border-color:var(--comparison-border)}
+html[data-theme='dark'] .comparison-related-day{background:#1e2c41;border-color:var(--comparison-border)}
+html[data-theme='dark'] .comparison-related-day strong{color:var(--comparison-fg)}
+html[data-theme='dark'] .comparison-related-day span,html[data-theme='dark'] .comparison-session-title small,html[data-theme='dark'] .comparison-tag,html[data-theme='dark'] .comparison-stage,html[data-theme='dark'] .comparison-related-title small{color:var(--comparison-sub)!important}
+html[data-theme='dark'] .comparison-show-more{background:#39345c;color:#ebe0ff;border-color:#6d6499}
+/* v0.5 sleep graph — consistent grid, bright axis labels and tooltip contrast. */
+:root{--sleep-chart-grid:#d9def0;--sleep-chart-axis:#626c8a;--sleep-chart-axis-line:#adb6ce;--sleep-chart-crosshair:#747ea1;--sleep-chart-dot-border:#fff;--sleep-chart-range:#aa95e6;--sleep-ideal-line:#419c80}
+html[data-theme='dark']{--sleep-chart-grid:#53637d;--sleep-chart-axis:#d1dcf2;--sleep-chart-axis-line:#6b7997;--sleep-chart-crosshair:#e7d8ff;--sleep-chart-dot-border:#233147;--sleep-chart-range:#a69bdc;--sleep-ideal-line:#a1eacb}
+.sleep-graph-revised .chart-inner{min-height:310px}.sleep-graph-revised .recharts-wrapper{touch-action:pan-x pan-y}
+.sleep-graph-revised .recharts-cartesian-grid line{stroke:var(--sleep-chart-grid)!important}
+.sleep-graph-revised .recharts-text{fill:var(--sleep-chart-axis)!important}
+.sleep-graph-revised .recharts-curve.recharts-line-curve{stroke-linecap:round;stroke-linejoin:round}
+.sleep-graph-revised .tooltip{min-width:180px;line-height:1.5;box-shadow:0 10px 28px #13152b2a;max-width:260px}
+.sleep-graph-revised .tooltip p{margin:5px 0;color:inherit}
+.sleep-graph-revised .tooltip strong,.sleep-graph-revised .tooltip b{color:inherit}
+html[data-theme='dark'] .sleep-graph-revised .tooltip{background:#192739!important;border:1px solid #8c9bb3!important;color:#f8f5ff!important}
+html[data-theme='dark'] .sleep-graph-revised .tooltip p,html[data-theme='dark'] .sleep-graph-revised .tooltip strong,html[data-theme='dark'] .sleep-graph-revised .tooltip b{color:#f8f5ff!important}
+html[data-theme='dark'] .sleep-graph-revised .chart-foot{color:#c7d3e8!important}
+
+html[data-theme='dark'] .sleep-graph-revised .recharts-text{fill:var(--sleep-chart-axis)!important}
+html[data-theme='dark'] .sleep-graph-revised .recharts-cartesian-grid line{stroke:var(--sleep-chart-grid)!important}
+
+/* v0.6 — timer-free training, visible validation and volume analysis */
+.workout-log-only{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;max-width:1040px;margin:0 auto}
+.workout-log-date{display:flex;flex-wrap:wrap;align-items:center;gap:15px;border:1px solid var(--dm-line,#dce1ed);background:var(--dm-card,#fff);border-radius:16px;padding:14px 18px}
+.workout-log-date .workout-input{min-width:200px;max-width:260px;margin:0}
+.workout-log-date p{flex:1;min-width:210px;font-size:12px;color:var(--dm-muted,#667085)}
+.workout-log-only .workout-filter-bar{margin:0}
+.workout-log-only .workout-log-panel{margin:0}
+.workout-invalid{color:#b72f44!important;font-weight:800}
+.workout-invalid select,.workout-invalid input,.workout-invalid textarea{outline:3px solid #e44f61!important;outline-offset:1px!important;border-color:#bd3047!important;background:#fff0f3!important;color:#6b1027!important;box-shadow:0 0 0 5px #e44f611e}
+.workout-validation-error{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:2px solid #d54960;border-radius:12px;background:#fff0f3;color:#851d36;font-size:13px;font-weight:600;line-height:1.6;padding:13px 16px;margin:14px 0;box-shadow:0 4px 15px #b72f4412}
+.workout-volume-panel{grid-column:1/-1}
+.workout-volume-breakdown,.muscle-volume-breakdown{display:grid;gap:8px;margin:18px 0;padding:14px;border:1px solid var(--dm-line,#e4e7f2);border-radius:14px;background:var(--dm-soft,#faf9ff)}
+.workout-volume-breakdown>strong,.muscle-volume-breakdown>h4{font-size:13px;color:var(--dm-ink,#34445d);margin:0 0 3px}
+.workout-volume-breakdown>div,.muscle-volume-breakdown>div{display:grid;grid-template-columns:minmax(0,1.4fr) auto auto;align-items:center;gap:8px;border-top:1px solid var(--dm-line,#e4e7f2);padding-top:8px}
+.workout-volume-breakdown span,.muscle-volume-breakdown span{min-width:0;font-size:12px;color:var(--dm-ink,#34445d)}
+.workout-volume-breakdown b,.muscle-volume-breakdown strong{font-size:12px;color:var(--workout-chart,#7566b8);white-space:normal}
+.workout-volume-breakdown small,.muscle-volume-breakdown small{font-size:11px;color:var(--dm-muted,#63728d)}
+html[data-theme='dark'] .workout-log-date,html[data-theme='dark'] .workout-volume-breakdown,html[data-theme='dark'] .muscle-volume-breakdown{background:#243149!important;border-color:#52617c!important}
+html[data-theme='dark'] .workout-log-date p,html[data-theme='dark'] .workout-volume-breakdown span,html[data-theme='dark'] .muscle-volume-breakdown span,html[data-theme='dark'] .workout-volume-breakdown small,html[data-theme='dark'] .muscle-volume-breakdown small{color:#dce3f3!important}
+html[data-theme='dark'] .workout-volume-breakdown>strong,html[data-theme='dark'] .muscle-volume-breakdown>h4{color:#f3ecff!important}
+html[data-theme='dark'] .workout-volume-breakdown b,html[data-theme='dark'] .muscle-volume-breakdown strong{color:#d4c2ff!important}
+html[data-theme='dark'] .workout-validation-error{background:#4b2538!important;border-color:#ff829d!important;color:#ffe5e9!important}
+html[data-theme='dark'] .workout-invalid input,html[data-theme='dark'] .workout-invalid select{background:#51243a!important;border-color:#ff829d!important;outline-color:#ff829d!important;color:#fff5f7!important}
+html[data-theme='dark'] .workout-invalid{color:#ffbacb!important}
+@media(max-width:700px){.workout-volume-breakdown>div,.muscle-volume-breakdown>div{grid-template-columns:minmax(0,1fr) auto}.workout-volume-breakdown small,.muscle-volume-breakdown small{grid-column:1/-1}.workout-log-date .workout-input{flex:1;max-width:none}}
+.workout-save-success{display:flex;align-items:center;gap:8px;border:1px solid #65ab8a;border-radius:12px;padding:12px 14px;background:#e8f9f1;color:#196b4f;font-size:13px;font-weight:800;margin:13px 0}
+html[data-theme='dark'] .workout-save-success{border-color:#79cfab;background:#203e38;color:#b7f8d7}
+
+/* v0.6.1 — Offline food imagery, brand traceability and calorie-intake goal */
+.nutrition-page .progress-track.calories>span{background:linear-gradient(90deg,#efb49a,#cf777d)}
+.food-thumb{flex:0 0 52px;width:52px;height:52px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;border-radius:15px;background:#fff2e9;border:1px solid #eddce1;box-shadow:0 2px 9px rgba(94,57,82,.08)}
+.food-thumb>img{display:block;width:100%;height:100%;object-fit:cover}
+.food-thumb-large{flex-basis:76px;width:76px;height:76px;border-radius:19px}
+.food-thumb-fallback{font-size:24px}
+.food-thumb-large .food-thumb-fallback{font-size:34px}
+.nutrition-active-food{display:flex;align-items:center;gap:15px;padding:14px 15px;margin:12px 0 10px;border-radius:17px;border:1px solid #eadfed;background:linear-gradient(112deg,#fff8f4,#f8f4ff)}
+.nutrition-active-details{min-width:0;display:flex;flex-direction:column;gap:5px}
+.nutrition-active-details>strong{font-size:14px;line-height:1.3;color:#3c405d}
+.nutrition-active-details>span{font-size:12px;color:#886899;font-weight:750}
+.nutrition-active-details>small{font-size:11px;line-height:1.5;color:#776d85}
+.food-source{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:3px}
+.food-source>span{background:#f0e7f8;color:#6c5585;font-size:10px;font-weight:800;border-radius:20px;padding:5px 9px}
+.food-source>a{font-size:11px;font-weight:800;color:#8457ba;text-decoration:underline;text-underline-offset:3px}
+.nutrition-saved-foods{max-height:430px;padding-right:4px}
+.nutrition-food-line{gap:10px;padding:11px 4px}
+.nutrition-food-line .nutrition-food-description{min-width:0;flex:1}
+.nutrition-food-description>strong{font-size:12px!important;line-height:1.4}
+.nutrition-food-description>small{font-size:10px;line-height:1.45}
+.nutrition-food-line .food-source-note{opacity:.8}
+.nutrition-food-line.archived{opacity:.55}
+.nutrition-food-line button.nutrition-log-select{font-size:11px;font-weight:800;color:#775cb0;background:#f0e9fd;border:1px solid #e4d8fa;padding:8px 10px}
+.nutrition-food-line button.nutrition-log-select:disabled{opacity:.45;cursor:not-allowed}
+.nutrition-food-line button[aria-label^="Archive"],.nutrition-food-line button[aria-label^="Unarchive"]{font-size:10px}
+.nutrition-log .food-thumb{width:32px;height:32px;flex-basis:32px;border-radius:10px}
+.nutrition-log .food-thumb-fallback{font-size:17px}
+html[data-theme='dark'] .nutrition-active-food{background:linear-gradient(110deg,#2f2a43,#2c334f)!important;border-color:#5f5276!important}
+html[data-theme='dark'] .nutrition-active-details>strong,html[data-theme='dark'] .nutrition-active-details>span{color:#f2eafb!important}
+html[data-theme='dark'] .nutrition-active-details>small,html[data-theme='dark'] .nutrition-food-description>small{color:#c7bed8!important}
+html[data-theme='dark'] .food-thumb{border-color:#655771;background:#eddfcf}
+html[data-theme='dark'] .food-source>span{background:#4e3f69!important;color:#ecdfff!important}
+html[data-theme='dark'] .food-source>a{color:#d6bcff!important}
+html[data-theme='dark'] .nutrition-food-line button.nutrition-log-select{background:#544774!important;color:#f2e8ff!important;border-color:#756399!important}
+html[data-theme='dark'] .nutrition-food-line.archived{opacity:.75}
+@media(max-width:520px){
+ .nutrition-active-food{align-items:flex-start;gap:10px;padding:11px}
+ .food-thumb-large{flex-basis:60px;width:60px;height:60px}
+ .nutrition-food-line{gap:7px}
+ .nutrition-food-line .food-thumb{width:43px;height:43px;flex-basis:43px}
+ .nutrition-food-line button{padding:6px}
+}

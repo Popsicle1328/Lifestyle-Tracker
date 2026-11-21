@@ -39,56 +39,75 @@ export function sessionMuscles(sessionId:string,sets:WorkoutSet[],byId:Map<strin
  return primaryRegions(e);
 }
 export type FocusSuggestion={split:'push'|'pull'|'legs';title:string;reason:string;groups:{id:string;label:string;daysAgo:number|null;trainingDays30:number}[];exercises:ExerciseDefinition[];optionalCardio:string;coreExercises:ExerciseDefinition[];coreOverdue:boolean};
+/** Physique-oriented training priorities chosen by the user; not a recovery diagnosis. */
+export const physiqueWeights:Record<string,number>={shoulders:3.2,back:3.1,biceps:3,triceps:2.9,forearms:1.6,chest:1.7,core:1.6,quads:0.55,hamstrings:0.55,glutes:0.55,calves:0.55};
 export function recommendFocus(sessions:WorkoutSession[],sets:WorkoutSet[],exercises:ExerciseDefinition[],atDate=new Date()):FocusSuggestion {
  const byId=new Map(exercises.map(e=>[e.id,e]));
  const currentKey=format(atDate,'yyyy-MM-dd');
+ const completed=sessions.filter(s=>s.status==='completed'&&s.date<=currentKey).sort((a,b)=>b.date.localeCompare(a.date)||b.startedAt.localeCompare(a.startedAt));
  const regions=muscleRegions.map(r=>{
-  const used=new Set<string>();
+  const days=new Set<string>();
   for(const set of sets){if(set.setKind==='warmup')continue;
-   const s=sessions.find(s=>s.id===set.sessionId);
-   const e=byId.get(set.exerciseId);
-   if(!s||!e||s.status!=='completed'||!r.muscles.some(m=>e.primaryMuscles.includes(m)))continue;
-   used.add(s.date);
+   const session=sessions.find(s=>s.id===set.sessionId);const e=byId.get(set.exerciseId);
+   if(session?.status==='completed'&&e&&r.muscles.some(m=>e.primaryMuscles.includes(m)))days.add(session.date);
   }
-  const dates=[...used].sort();
-  const latest=dates[dates.length-1];
-  const daysAgo=latest?Math.max(0,differenceInCalendarDays(atDate,parseISO(latest))):null;
+  const ordered=[...days].sort();const last=ordered.at(-1);
+  const daysAgo=last?Math.max(0,differenceInCalendarDays(atDate,parseISO(last))):null;
   const thirtyAgo=format(subDays(atDate,29),'yyyy-MM-dd');
-  return {id:r.id,label:r.label,daysAgo,trainingDays30:dates.filter(d=>d>=thirtyAgo).length};
+  return {id:r.id,label:r.label,daysAgo,trainingDays30:ordered.filter(d=>d>=thirtyAgo).length};
  });
  const categories:{split:'push'|'pull'|'legs';focus:string[]}[]=[
-  {split:'push',focus:['chest','shoulders','triceps']},
+  {split:'push',focus:['shoulders','triceps','chest']},
   {split:'pull',focus:['back','biceps','forearms']},
   {split:'legs',focus:['quads','hamstrings','glutes','calves']},
  ];
- const completed=sessions.filter(s=>s.status==='completed'&&s.date<=currentKey).sort((a,b)=>b.date.localeCompare(a.date)||b.startedAt.localeCompare(a.startedAt));
- const lastWorkout=completed[0];
- const gap=lastWorkout?Math.max(0,differenceInCalendarDays(atDate,new Date(lastWorkout.startedAt))):null;
- const recentSplits=completed.slice(0,4).map(s=>{
-  const ids=new Set(sets.filter(x=>x.sessionId===s.id).map(x=>x.exerciseId));
+ const recentSplits=completed.slice(0,8).map(s=>{
+  const ids=new Set(sets.filter(x=>x.sessionId===s.id&&x.setKind!=='warmup').map(x=>x.exerciseId));
   return categories.map(c=>({split:c.split,count:exercises.filter(e=>ids.has(e.id)&&splitOf(e)===c.split).length})).sort((a,b)=>b.count-a.count)[0];
  }).filter(x=>x.count>0).map(x=>x.split);
- // When returning after a long break, never suggest all groups at once. Resume the PPL cycle.
+ const lastWorkout=completed[0];
+ const gap=lastWorkout?Math.max(0,differenceInCalendarDays(atDate,parseISO(lastWorkout.date))):null;
+ // After a long break start with a focused upper-body day; never suggest everything at once.
  let target:'push'|'pull'|'legs';
- if(gap===null||gap>=7){const last=recentSplits[0];target=last==='push'?'pull':last==='pull'?'legs':'push';}
+ if(gap===null||gap>=7){target=recentSplits[0]==='push'?'pull':'push';}
  else {
-  const ranked=categories.map(c=>{
+  const ranked=categories.filter(c=>c.split!=='legs').map(c=>{
    const members=regions.filter(r=>c.focus.includes(r.id));
-   const score=members.reduce((acc,r)=>acc+Math.min(7,r.daysAgo??7)-Math.min(3,r.trainingDays30)*0.5,0)/members.length;
-   const recently=recentSplits[0]===c.split?3:0;
-   return {split:c.split,score:score-recently};
+   const score=members.reduce((sum,r)=>{
+    const idealGap=r.id==='chest'?5:4;
+    const days=r.daysAgo??idealGap+2;
+    const unmet=Math.min(1.8,days/idealGap);
+    return sum+(physiqueWeights[r.id]??1)*(unmet+0.18/(1+r.trainingDays30));
+   },0)/members.length;
+   return {split:c.split,score:score-(recentSplits[0]===c.split?2.1:0)};
   }).sort((a,b)=>b.score-a.score);
   target=ranked[0].split;
+  // Maintenance legs at most occasionally, not because untrained legs dominate recency.
+  const legRegion=regions.filter(r=>['quads','hamstrings','glutes','calves'].includes(r.id));
+  const lastLegDays=Math.min(...legRegion.map(r=>r.daysAgo??999));
+  const upperSinceLeg=recentSplits.findIndex(s=>s==='legs');
+  const upperSessions=upperSinceLeg===-1?recentSplits.length:upperSinceLeg;
+  if(completed.length>=4&&upperSessions>=4&&lastLegDays>=12)target='legs';
  }
- const candidate=categories.find(c=>c.split===target)!;
- const focus=regions.filter(r=>candidate.focus.includes(r.id)).sort((a,b)=>(b.daysAgo??999)-(a.daysAgo??999));
+ const primary=categories.find(c=>c.split===target)!;
+ const focus=regions.filter(r=>primary.focus.includes(r.id)).sort((a,b)=>{
+  const aa=(a.daysAgo??6)*(physiqueWeights[a.id]??1);
+  const bb=(b.daysAgo??6)*(physiqueWeights[b.id]??1);
+  return bb-aa;
+ });
  const recommended=exercises.filter(e=>splitOf(e)===target).sort((a,b)=>{
-  const aIndex=focus.findIndex(r=>regionOf(a).includes(r.id));const bIndex=focus.findIndex(r=>regionOf(b).includes(r.id));return aIndex-bIndex;
+  const ai=focus.findIndex(r=>regionOf(a).includes(r.id));const bi=focus.findIndex(r=>regionOf(b).includes(r.id));
+  return (ai===-1?99:ai)-(bi===-1?99:bi)||a.name.localeCompare(b.name);
  }).slice(0,5);
  const optionalCore=regions.find(r=>r.id==='core');
- const coreOverdue=!!optionalCore&&(optionalCore.daysAgo===null||optionalCore.daysAgo>=4);
+ const coreOverdue=!!optionalCore&&(optionalCore.daysAgo===null||optionalCore.daysAgo>=5);
  const addCore=coreOverdue&&target==='pull';
  const coreExercises=addCore?exercises.filter(e=>splitOf(e)==='core').slice(0,2):[];
- const coreNote=addCore?' Include a manageable core exercise rather than trying to train everything.':'';
- return {split:target,title:`${target[0].toUpperCase()+target.slice(1)}${addCore?' + core':''} day suggested`,reason:gap!==null&&gap>=7?`Returning after ${gap} days away: ease back in with one familiar split, not an all-muscle catch-up.${coreNote}`:`Balances recent training frequency and time since each group was trained. Suggestions are optional.${coreNote}`,groups:focus,exercises:recommended,optionalCardio:'Optional incline treadmill walk (duration, speed and incline are your choice).',coreExercises,coreOverdue};
+ const coreNote=addCore?' Optional core work fits alongside this back-focused day.':'';
+ const reason=gap!==null&&gap>=7
+  ?`Returning after ${gap} days away: begin with one manageable upper-body split, not every overdue muscle.${coreNote}`
+  :target==='legs'
+    ?'Legs are suggested for proportion and maintenance after several upper-body sessions, not as your main physique priority.'
+    :`Biases shoulders, arms and back toward your physique goal; uses training recency without allowing legs to crowd out upper-body work.${coreNote}`;
+ return {split:target,title:`${target[0].toUpperCase()+target.slice(1)}${addCore?' + core':''} suggested`,reason,groups:focus,exercises:recommended,optionalCardio:'Optional incline treadmill walk: log speed, incline and minutes in Cardio.',coreExercises,coreOverdue};
 }

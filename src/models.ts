@@ -15,8 +15,10 @@ export interface WorkoutSet {id:string;sessionId:string;exerciseId:string;sequen
 export interface CardioInterval {id:string;sessionId:string;kind:'incline_treadmill';startedAt:string;endedAt:string;durationMinutes:number;speedKmh:number;inclinePercent:number;bodyWeightKg:number|null;isDemo?:boolean}
 export interface AppMeta {id:string;value:string}
 // Nutrition entries snapshot the original nutrient facts, preserving historical totals when foods are edited.
-export interface FoodDefinition {id:string;name:string;portionAmount:number;portionUnit:string;calories:number;protein:number;carbs:number;fat:number;createdAt:string;updatedAt:string;isArchived?:boolean;categories?:string[]}
-export interface FoodSnapshot {categories?:string[];name:string;portionAmount:number;portionUnit:string;calories:number;protein:number;carbs:number;fat:number}
+export type FoodSourceKind='generic'|'brand'|'third_party'|'custom';
+export interface FoodDefinition {id:string;name:string;portionAmount:number;portionUnit:string;calories:number;protein:number;carbs:number;fat:number;createdAt:string;updatedAt:string;isArchived?:boolean;categories?:string[];
+ imageKey?:string;brand?:string;sourceKind?:FoodSourceKind;sourceLabel?:string;sourceUrl?:string;portionNote?:string;}
+export interface FoodSnapshot {categories?:string[];name:string;portionAmount:number;portionUnit:string;calories:number;protein:number;carbs:number;fat:number;imageKey?:string;}
 export interface FoodLog {id:string;date:string;foodId:string;portions:number;foodSnapshot:FoodSnapshot;at:string;note:string}
 export interface WaterLog {id:string;date:string;amountMl:number;at:string}
 export interface NutritionPrefs {id:'main';calorieTarget:number|null;proteinTarget:number|null;carbsTarget:number|null;fatTarget:number|null;waterTargetMl:number|null;bodyWeightKg?:number|null;workoutDaysPerWeek?:number|null;calorieBurnTarget?:number|null}
