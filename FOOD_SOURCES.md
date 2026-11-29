@@ -37,3 +37,18 @@ Research snapshot: 2026-11-21. All macros are **per the portion stated** in `src
 ## Images
 
 All thumbnails in `public/food/` are locally generated original illustrative assets. They are not photographs of any branded product, do not reproduce packaging or logos, and are bundled with the PWA for offline use. They do not indicate specific products or nutritional guarantees.
+
+
+### New branded protein entries (29 November 2026)
+
+- **MB Yeast Protein, Rich Chocolate (MuscleBlaze)** — 36 g (one scoop): 149.49 kcal, 26 g protein, 6.49 g carbohydrate, 2.2 g fat. Third-party product nutritional panel: https://www.myntra.com/proteins/muscleblaze/muscleblaze-yeast-protein-powder-rich-chocolate---1kg/45124620/buy . Scoop size is corroborated by the Flipkart listing for model NUT10463-01. Dry powder only; milk logged separately.
+- **Amul Protein Shake, Blueberry (200 mL)** — 200 mL bottle: 138 kcal, 20 g protein, 19 g carbohydrate, 1.5 g fat. Manufacturer listing for kcal and protein: https://shop.amul.com/en/product/amul-high-protein-blueberry-shake-200-ml-or-pack-of-30 . Retailer full panel for macronutrients: https://www.bigbasket.com/pd/40361195/amul-blueberry-protein-shake-200-ml/ . Values reproduced as on label; declared energy differs from simple 4/4/9 macro calculation, so do not replace the labelled kcal with a formula.
+
+Both entries are inserted only when no food of the same stable ID or exact name is already present. Existing food records and historical food-log snapshots remain untouched. The illustrated thumbnails are visual aids, not photographs of the exact packaging.
+
+## Daymark v0.8.6 Release quantity-entry convention
+
+- **MuscleBlaze Yeast Protein, Rich Chocolate**: nutrient reference stays per **36 g of dry powder** (26 g protein); the food logger now asks for **total grams consumed**. A 18 g entry records 0.5 reference servings without changing the source values.
+- **Amul Blueberry Protein Shake**: nutrient reference stays per **200 mL ready-to-drink shake** (20 g protein); the logger now asks for **total mL consumed**. A 100 mL entry records 0.5 reference servings.
+- Other foods with unit `g` or `mL` also accept direct measured quantities; count-based foods retain unit counting. Existing saved library items with the legacy units `g scoop` and `mL bottle` are treated as measured grams and mL in the logger without changing their saved records.
+- All food presets are editable. Library modifications change future logging only; historical entries retain their stored nutrient snapshots. Product labels and ingredients can change, so compare presets with the package you actually use.

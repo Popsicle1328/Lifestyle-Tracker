@@ -1,49 +1,129 @@
 import type {KeyboardEvent} from 'react';
 
 type FigureProps={back:boolean;colour:(region:string)=>string;selected:string;onSelect:(region:string)=>void};
-const guide='#f3f6fa';const line='#b7c6d2';
+
+const silhouetteLine='#9fb0bf';
+const labelOf:Record<string,string>={
+ shoulders:'shoulders',chest:'chest',biceps:'biceps',forearms:'forearms',core:'core',quads:'quadriceps',calves:'calves',
+ back:'back',triceps:'triceps',glutes:'glutes',hamstrings:'hamstrings'
+};
+
 export default function AnatomyMap({back,colour,selected,onSelect}:FigureProps){
- const muscle=(id:string)=>( {fill:colour(id),stroke:selected===id?'#166b72':'#fff',strokeWidth:selected===id?3:1.7,strokeLinejoin:'round' as const});
- const clickable=(id:string)=>({role:'button' as const,tabIndex:0,'aria-label':`View ${id} training history`,onClick:()=>onSelect(id),onKeyDown:(e:KeyboardEvent<SVGGElement>)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(id)}}});
- return <svg className="anatomy-figure" viewBox="0 0 250 500" role="img" aria-label={back?'Interactive posterior muscle diagram':'Interactive anterior muscle diagram'}>
- <defs>
-  <linearGradient id={`body-${back?'back':'front'}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#dce5ef"/></linearGradient>
-  <filter id="bodyGlow"><feGaussianBlur stdDeviation="4"/></filter>
- </defs>
- <ellipse cx="125" cy="482" rx="62" ry="7" fill="#cfdbe2" opacity=".45" filter="url(#bodyGlow)"/>
- <g fill={`url(#body-${back?'back':'front'})`} stroke={line} strokeWidth="1.7">
-  <path d="M112 83 L111 102 Q97 106 78 110 Q58 111 51 129 Q48 149 61 172 L70 217 Q74 253 83 270 L83 313 L91 392 L93 448 Q91 463 92 467 Q94 473 103 470 L111 461 L119 377 L124 324 L128 324 L133 377 L141 461 L149 470 Q159 475 161 467 L158 448 L162 392 L170 313 L170 270 Q180 250 183 217 L191 172 Q204 148 200 129 Q193 112 173 110 L138 100 L138 83Z"/>
-  <path d="M56 132 Q40 129 35 153 Q28 184 29 220 L27 258 Q25 274 30 279 Q38 286 41 270 L45 246 L46 210 L58 162Z"/>
-  <path d="M194 132 Q210 129 215 153 Q222 184 221 220 L223 258 Q225 274 220 279 Q212 286 209 270 L205 246 L204 210 L192 162Z"/>
-  <path d="M28 267 Q21 280 24 289 L29 290 L33 280 L36 291 Q43 285 42 276"/>
-  <path d="M222 267 Q229 280 226 289 L221 290 L217 280 L214 291 Q207 285 208 276"/>
-  <path d="M109 38 Q111 22 125 21 Q143 22 144 40 L144 62 Q140 83 129 87 L121 87 Q109 80 106 60 Z"/>
-  <path d="M108 48 Q101 46 103 56 L107 63 M144 48 Q151 46 148 56 L144 63" fill="none"/>
- </g>
- <g stroke="#a8b9c8" strokeWidth="1.1" fill="none" opacity=".8">
-  <path d="M113 85 L125 95 L137 85 M102 38 Q125 22 146 38"/>
-  <path d="M94 468 L97 479 L104 478 M156 468 L153 479 L146 478"/>
- </g>
- {back?<>
-  <g {...clickable('back')}>
-   <path {...muscle('back')} d="M112 96 Q125 107 138 96 L167 113 L174 144 L155 163 L148 183 L125 210 L103 183 L96 163 L77 144 L84 113Z"/>
-   <path fill="none" stroke="#ffffffbb" strokeWidth="1.3" d="M125 105 L125 206 M85 120 Q106 130 122 144 M165 120 Q144 130 128 144 M99 160 Q111 167 121 180 M151 160 Q139 167 129 180"/>
+ const muscle=(id:string)=>( {
+  fill:colour(id),
+  stroke:selected===id?'#166b72':'rgba(255,255,255,.98)',
+  strokeWidth:selected===id?3:1.55,
+  strokeLinejoin:'round' as const,
+  strokeLinecap:'round' as const
+ });
+ const clickable=(id:string)=>({
+  role:'button' as const,
+  tabIndex:0,
+  'aria-label':`View ${labelOf[id]??id} training history`,
+  onClick:()=>onSelect(id),
+  onKeyDown:(e:KeyboardEvent<SVGGElement>)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect(id);}}
+ });
+ const selectedId=`selected-${back?'back':'front'}`;
+ const bodyId=`body-${back?'back':'front'}`;
+ return <svg className="anatomy-figure" viewBox="0 0 260 500" role="img" aria-label={back?'Interactive posterior muscle diagram':'Interactive anterior muscle diagram'}>
+  <defs>
+   <linearGradient id={bodyId} x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stopColor="#f8fbff"/>
+    <stop offset="100%" stopColor="#dfe8f0"/>
+   </linearGradient>
+   <radialGradient id={selectedId} cx="50%" cy="20%" r="80%">
+    <stop offset="0%" stopColor="rgba(255,255,255,.82)"/>
+    <stop offset="100%" stopColor="rgba(255,255,255,0)"/>
+   </radialGradient>
+   <filter id="softShadow" x="-20%" y="-10%" width="140%" height="140%">
+    <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#1a3850" floodOpacity=".14"/>
+   </filter>
+  </defs>
+
+  <ellipse cx="130" cy="486" rx="58" ry="8" fill="#d8e2ec" opacity=".52"/>
+
+  <g filter="url(#softShadow)">
+   <g fill={`url(#${bodyId})`} stroke={silhouetteLine} strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M110 44c0-14 9-24 20-24s20 10 20 24v19c0 13-9 24-20 24s-20-11-20-24z"/>
+    <path d="M101 84c-12 3-22 10-29 20-10 13-14 28-15 45l4 55c1 13 7 24 16 32l8 8v35l7 93c1 12 3 33 5 56 1 11 10 20 21 20 12 0 21-9 22-21l7-90h6l7 90c1 12 10 21 22 21 11 0 20-9 21-20 2-23 4-44 5-56l7-93v-35l8-8c9-8 15-19 16-32l4-55c-1-17-5-32-15-45-7-10-17-17-29-20l-17-4c-7 10-17 16-29 16s-22-6-29-16z"/>
+    <path d="M72 143c-13 9-20 24-22 40l-2 40c-1 15 1 29 6 42 3 7 12 11 19 8 7-2 12-8 12-16l2-37 8-43c2-13-2-26-11-34z"/>
+    <path d="M188 143c13 9 20 24 22 40l2 40c1 15-1 29-6 42-3 7-12 11-19 8-7-2-12-8-12-16l-2-37-8-43c-2-13 2-26 11-34z"/>
+    <path d="M48 264c-7 7-10 18-9 28 0 6 5 11 11 11 4 0 8-2 10-6l3-7 4 7c2 4 6 6 10 6 6 0 11-5 11-11 1-10-2-21-9-28l-10-10z"/>
+    <path d="M212 264c7 7 10 18 9 28 0 6-5 11-11 11-4 0-8-2-10-6l-3-7-4 7c-2 4-6 6-10 6-6 0-11-5-11-11-1-10 2-21 9-28l10-10z"/>
+    <path d="M111 78c5 8 12 12 19 12s14-4 19-12" fill="none"/>
+    <path d="M112 53c-4-3-8-1-9 3m46-3c4-3 8-1 9 3" fill="none"/>
+   </g>
+
+   {back?(
+    <>
+     <g {...clickable('back')}>
+      <path {...muscle('back')} d="M99 102c9 8 20 13 31 13s22-5 31-13l16 8c9 5 15 13 18 23l-4 26-17 17-12 28c-8 19-19 28-32 28s-24-9-32-28l-12-28-17-17-4-26c3-10 9-18 18-23z"/>
+      <path fill={`url(#${selectedId})`} d="M99 102c9 8 20 13 31 13s22-5 31-13l16 8c9 5 15 13 18 23l-4 26-17 17-12 28c-8 19-19 28-32 28s-24-9-32-28l-12-28-17-17-4-26c3-10 9-18 18-23z" opacity={selected==='back'?0.95:0}/>
+      <path fill="none" stroke="#ffffffbc" strokeWidth="1.2" d="M130 112v118M90 128c18 12 29 21 40 35m40-35c-18 12-29 21-40 35m-28 34c9 8 18 12 28 16m28-16c-9 8-18 12-28 16"/>
+     </g>
+     <g {...clickable('shoulders')}>
+      <path {...muscle('shoulders')} d="M85 102c-14 1-25 9-30 22-4 10-3 21 4 30 5 6 12 10 20 11l19-31-1-24z"/>
+      <path {...muscle('shoulders')} d="M175 102c14 1 25 9 30 22 4 10 3 21-4 30-5 6-12 10-20 11l-19-31 1-24z"/>
+     </g>
+     <g {...clickable('triceps')}>
+      <path {...muscle('triceps')} d="M61 168c-8 13-12 28-13 47l10 18 15-10 11-45-8-18z"/>
+      <path {...muscle('triceps')} d="M199 168c8 13 12 28 13 47l-10 18-15-10-11-45 8-18z"/>
+     </g>
+     <g {...clickable('forearms')}>
+      <path {...muscle('forearms')} d="M49 220c-5 16-6 31-4 48l11 5 14-24-1-24-11-8z"/>
+      <path {...muscle('forearms')} d="M211 220c5 16 6 31 4 48l-11 5-14-24 1-24 11-8z"/>
+     </g>
+     <g {...clickable('glutes')}>
+      <path {...muscle('glutes')} d="M92 252c12-7 26-7 38 0v48c-18 10-35 7-45-8-5-7-6-15-5-24 2-7 6-12 12-16z"/>
+      <path {...muscle('glutes')} d="M168 252c-12-7-26-7-38 0v48c18 10 35 7 45-8 5-7 6-15 5-24-2-7-6-12-12-16z"/>
+     </g>
+     <g {...clickable('hamstrings')}>
+      <path {...muscle('hamstrings')} d="M92 302c12 6 24 8 38 7l-8 93-15 19-13-19-10-84z"/>
+      <path {...muscle('hamstrings')} d="M168 302c-12 6-24 8-38 7l8 93 15 19 13-19 10-84z"/>
+     </g>
+     <g {...clickable('calves')}>
+      <path {...muscle('calves')} d="M95 405c9-4 18-3 24 4 7 8 8 19 6 30l-7 24c-2 7-8 11-15 11-7 0-12-5-13-12l-2-26c-1-12 1-23 7-31z"/>
+      <path {...muscle('calves')} d="M165 405c-9-4-18-3-24 4-7 8-8 19-6 30l7 24c2 7 8 11 15 11 7 0 12-5 13-12l2-26c1-12-1-23-7-31z"/>
+     </g>
+    </>
+   ):(
+    <>
+     <g {...clickable('shoulders')}>
+      <path {...muscle('shoulders')} d="M84 102c-13 2-24 10-29 22-4 10-3 21 4 29 5 6 13 10 21 10h11l8-30-2-24z"/>
+      <path {...muscle('shoulders')} d="M176 102c13 2 24 10 29 22 4 10 3 21-4 29-5 6-13 10-21 10h-11l-8-30 2-24z"/>
+     </g>
+     <g {...clickable('chest')}>
+      <path {...muscle('chest')} d="M100 113c9 7 19 11 30 11v49c-13 9-32 7-45-5-8-8-11-18-9-29 4-11 12-20 24-26z"/>
+      <path {...muscle('chest')} d="M160 113c-9 7-19 11-30 11v49c13 9 32 7 45-5 8-8 11-18 9-29-4-11-12-20-24-26z"/>
+      <path fill="none" stroke="#ffffffba" strokeWidth="1.25" d="M89 141c15 7 27 10 37 13m45-13c-15 7-27 10-37 13"/>
+     </g>
+     <g {...clickable('biceps')}>
+      <path {...muscle('biceps')} d="M69 165c-11 10-17 24-17 39 0 11 5 19 14 24l15-8 6-39-10-17z"/>
+      <path {...muscle('biceps')} d="M191 165c11 10 17 24 17 39 0 11-5 19-14 24l-15-8-6-39 10-17z"/>
+     </g>
+     <g {...clickable('forearms')}>
+      <path {...muscle('forearms')} d="M53 220c-7 14-10 31-8 49l12 5 15-25-2-24-12-8z"/>
+      <path {...muscle('forearms')} d="M207 220c7 14 10 31 8 49l-12 5-15-25 2-24 12-8z"/>
+     </g>
+     <g {...clickable('core')}>
+      <path {...muscle('core')} d="M108 172c7 3 14 5 22 5s15-2 22-5l9 91c-7 10-18 15-31 15s-24-5-31-15z"/>
+      <path fill="none" stroke="#ffffffb8" strokeWidth="1.15" d="M118 188h24m-27 26h30m-33 26h36m-18-63v87"/>
+     </g>
+     <g {...clickable('quads')}>
+      <path {...muscle('quads')} d="M88 274c14-7 28-8 42-2l-8 125-16 20-16-20-12-103c-1-10 3-16 10-20z"/>
+      <path {...muscle('quads')} d="M172 274c-14-7-28-8-42-2l8 125 16 20 16-20 12-103c1-10-3-16-10-20z"/>
+      <path fill="none" stroke="#ffffffb6" strokeWidth="1.05" d="M104 287l6 101m46-101l-6 101"/>
+     </g>
+     <g {...clickable('calves')}>
+      <path {...muscle('calves')} d="M95 405c9-5 18-5 25 0 7 5 10 14 10 26 0 12-3 23-8 33-3 6-8 10-15 10s-13-4-15-11c-4-10-6-21-5-33 1-11 4-20 8-25z"/>
+      <path {...muscle('calves')} d="M165 405c-9-5-18-5-25 0-7 5-10 14-10 26 0 12 3 23 8 33 3 6 8 10 15 10s13-4 15-11c4-10 6-21 5-33-1-11-4-20-8-25z"/>
+     </g>
+    </>
+   )}
   </g>
-  <g {...clickable('shoulders')}><path {...muscle('shoulders')} d="M78 109 Q61 106 53 127 Q55 151 76 159 L94 132 L100 112Z"/><path {...muscle('shoulders')} d="M172 109 Q189 106 197 127 Q195 151 174 159 L156 132 L150 112Z"/></g>
-  <g {...clickable('triceps')}><path {...muscle('triceps')} d="M52 149 Q41 168 38 199 L49 217 L62 175 L76 162Z"/><path {...muscle('triceps')} d="M198 149 Q209 168 212 199 L201 217 L188 175 L174 162Z"/></g>
-  <g {...clickable('forearms')}><path {...muscle('forearms')} d="M36 205 Q28 229 30 265 L42 265 L49 221Z"/><path {...muscle('forearms')} d="M214 205 Q222 229 220 265 L208 265 L201 221Z"/></g>
-  <g {...clickable('glutes')}><path {...muscle('glutes')} d="M87 252 Q112 246 123 263 L123 307 L99 321 Q82 305 81 279Z"/><path {...muscle('glutes')} d="M163 252 Q138 246 127 263 L127 307 L151 321 Q168 305 169 279Z"/></g>
-  <g {...clickable('hamstrings')}><path {...muscle('hamstrings')} d="M88 317 L123 322 L117 384 L102 405 L90 386Z"/><path {...muscle('hamstrings')} d="M162 317 L127 322 L133 384 L148 405 L160 386Z"/></g>
-  <g {...clickable('calves')}><path {...muscle('calves')} d="M92 405 Q108 397 115 414 L105 459 L96 464Z"/><path {...muscle('calves')} d="M158 405 Q142 397 135 414 L145 459 L154 464Z"/></g>
- </>:<>
-  <g {...clickable('shoulders')}><path {...muscle('shoulders')} d="M81 108 Q62 105 53 129 L65 157 L86 157 L100 119Z"/><path {...muscle('shoulders')} d="M169 108 Q188 105 197 129 L185 157 L164 157 L150 119Z"/></g>
-  <g {...clickable('chest')}><path {...muscle('chest')} d="M102 114 L122 118 L123 163 Q106 177 85 164 L77 138Z"/><path {...muscle('chest')} d="M148 114 L128 118 L127 163 Q144 177 165 164 L173 138Z"/><path fill="none" stroke="#ffffffb0" strokeWidth="1.4" d="M88 140 L119 150 M162 140 L131 150"/></g>
-  <g {...clickable('biceps')}><path {...muscle('biceps')} d="M60 163 Q46 175 44 204 L55 214 L68 177Z"/><path {...muscle('biceps')} d="M190 163 Q204 175 206 204 L195 214 L182 177Z"/></g>
-  <g {...clickable('forearms')}><path {...muscle('forearms')} d="M44 210 Q31 237 30 264 L42 268 L55 219Z"/><path {...muscle('forearms')} d="M206 210 Q219 237 220 264 L208 268 L195 219Z"/></g>
-  <g {...clickable('core')}><path {...muscle('core')} d="M106 169 L123 176 L123 266 L101 259 L94 215Z"/><path {...muscle('core')} d="M144 169 L127 176 L127 266 L149 259 L156 215Z"/><path fill="none" stroke="#ffffffad" strokeWidth="1.4" d="M105 194 L121 194 M129 194 L145 194 M104 220 L121 220 M129 220 L146 220 M105 243 L121 243 M129 243 L145 243"/></g>
-  <g {...clickable('quads')}><path {...muscle('quads')} d="M84 269 Q102 263 122 280 L118 391 L105 403 L88 380Z"/><path {...muscle('quads')} d="M166 269 Q148 263 128 280 L132 391 L145 403 L162 380Z"/><path fill="none" stroke="#ffffffb5" strokeWidth="1.25" d="M96 282 L109 378 M154 282 L141 378"/></g>
-  <g {...clickable('calves')}><path {...muscle('calves')} d="M91 405 Q105 400 113 416 L105 460 L98 464Z"/><path {...muscle('calves')} d="M159 405 Q145 400 137 416 L145 460 L152 464Z"/></g>
- </>}
- <g fontSize="11" fontWeight="750" fill="#687d94" textAnchor="middle"><text x="125" y="498">{back?'BACK VIEW':'FRONT VIEW'}</text></g>
+
+  <g fontSize="11" fontWeight="800" fill="#687d94" textAnchor="middle">
+   <text x="130" y="497">{back?'BACK VIEW':'FRONT VIEW'}</text>
+  </g>
  </svg>;
 }

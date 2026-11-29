@@ -1,35 +1,37 @@
-# Daymark v0.6.1 — Sleep, Workout, Nutrition & Water PWA
+# Daymark v0.8.6 — Release app
 
-Daymark is a local-first React/TypeScript PWA for personal lifestyle tracking. IndexedDB data stays on the browser/device and does not synchronize automatically between desktop and Android.
+An offline-first personal fitness journal with Sleep, Workout, Nutrition and Water.
 
-**Important:** Export a JSON backup from **Settings & data** before any code update. Never uninstall the PWA or clear browser data to refresh the app.
+## Release and Test are separate apps
 
-## What's new in v0.6.1 and v0.6
-- New **daily calorie-intake goal** in Settings, Nutrition and the Today dashboard; deliberately blank until you set it.
-- 21 locally seeded Indian food entries, including specific branded paneer, muesli and oats. Brand-specific values have source links and variant notes.
-- Locally bundled thumbnail illustrations for every starter food, cached by the PWA for offline viewing.
-- Presets are only inserted once, preserve existing custom foods, can be edited/archived, and store nutrients by specified units (e.g. per gram / per slice / per egg).
-- For 1 g presets, food logging defaults to 100 g; milk defaults to 250 mL; you can override any amount.
-- Source table and assumptions: `FOOD_SOURCES.md`.
+- **Release app:** GitHub `main` branch, at `https://popsicle1328.github.io/Lifestyle-Tracker/`. This ZIP is a complete Release app source tree for `main`.
+- **Test app:** Cloudflare Workers site at `https://lifestyle-tracker.mahireharsh1.workers.dev` built separately from the GitHub `Staging` branch. Do **not** upload this ZIP to that branch.
+- Internal database names and backup format tags remain unchanged for compatibility with earlier Daymark installations. The Release and Test browser storage are isolated.
 
-## Also included from v0.6
-- Log workout sets directly to a chosen calendar date, without any running timer.
-- Volume and repetition analysis alongside peak loads; history and muscle-group breakdowns.
-- Mandatory-field validation focuses/highlights a missing unit or load and clearly tells you nothing was saved.
-- Training suggestions moved to a separate Recommendations tab, reflecting upper-body physique priorities.
-- Logged-day averages exclude missing Sleep and Water dates.
-- Water chart uses a point-and-line trend.
-- Energy estimates no longer depend on a started/stopped workout timer; resistance kcal is a very rough proxy derived from sets/reps and assumed effort/cadence. It cannot substitute for a metabolic measurement.
+## Before updating the Release app
 
-See `CHANGELOG.md`, `TESTING.md`, and `README_v0.6_UPDATE.txt` for change details and the safe GitHub update procedure.
+1. Open your existing Daymark Release app and go to **Settings → Data ownership → Export complete JSON backup**. Save the file outside your browser.
+2. Never clear site data, delete IndexedDB, or uninstall the PWA to force an update; doing so may destroy local history.
+3. Extract this ZIP. **Upload the contents of the extracted ZIP** (`src/`, `public/`, `.github/`, `package.json`, etc.) to the GitHub `main` repository root. Do **not** upload a containing `daymark-fitness/` directory.
+4. Commit to `main`, then check **GitHub Actions → Deploy PWA to GitHub Pages**. Tests, TypeScript, Vite build, and deployment must all succeed.
+5. Reopen the existing Release website and check existing records. Follow its update prompt if shown. Do not clear storage.
 
-## Local commands (after npm packages are installed)
+## What's new in v0.8.6
 
-```bash
-npm install
-npm run test
-npm run build
-npm run dev
-```
+- **All nutrition foods are editable**, including pre-saved brand and generic entries. Use **Edit this food** on the selected food or **Edit** in the food library to change the name, serving reference, nutrition values, category, or units. Changes are saved under the existing food ID, preserving future lookup and history links.
+- **MB Yeast Protein, Rich Chocolate:** enter total grams. Reference is **36 g → 26 g protein**, so entering 18 g records 13 g protein.
+- **Amul Protein Shake, Blueberry:** enter total mL. Reference is **200 mL → 20 g protein**, so entering 100 mL records 10 g protein.
+- Other gram/mL foods also accept real measured quantities. Count-based foods (e.g. eggs and bread slices) continue to accept units or counts.
+- The edit form remains tied to the selected food and can also edit archived items. The food library never overwrites user-edited presets on startup.
+- Existing food logs preserve their recorded reference serving and nutrient snapshot even if you edit the library later. Existing branded entries saved with older units ("g scoop" or "mL bottle") remain compatible.
+- The user-facing app name and installed PWA name are **Daymark**, without a Release suffix. The isolated Cloudflare Test app can display **Daymark TEST**. Accepted Sleep, Workout, Nutrition interface, back-up functionality, and colour themes remain intact.
 
-GitHub Actions deploys builds to GitHub Pages. PWA updates need the deployed site to load and the service worker to detect changed assets; the user can then apply the update. Neither the source ZIP nor GitHub itself stores the device's IndexedDB records.
+## No synthetic activity history
+
+On a fresh installation the Release app has no invented sleep nights, workout sessions, exercise sets, cardio, meals or water logs. It provides only a starter **food library** and **exercise catalogue** for you to select from. Compatibility files at `src/demo.ts` and `src/stagingFixtures.ts` do not generate user history.
+
+## Backup and recovery
+
+Daymark data is held in your browser, not GitHub. Configure **Settings → Automatic backups → Choose backup folder** to write verified daily JSON files to a folder you choose, or use **Download JSON backup** if your browser cannot select a folder. The original verified backup file must remain outside browser-private storage. See `CLOUDFLARE_BACKUP_TEST_GUIDE.md` for a safe backup/recovery trial on the Test app.
+
+**Build verification:** complete dependency-based tests and bundling must pass on GitHub Actions before you rely on the updated Release app. The internal `.env.production` and `.env.test` values are retained intentionally for compatibility.
