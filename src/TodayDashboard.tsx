@@ -130,6 +130,7 @@ export default function TodayDashboard({sleep,onOpen}:Props){
  const waterDates=Array.from(new Set<string>(waters.map(w=>w.date))).sort();
  const waterSeries=waterDates.map(date=>({date,value:Math.round(waters.filter(w=>w.date===date).reduce((sum,w)=>sum+w.amountMl,0)/10)/100}));
  return <div className="today-view overview-v080">
+  <section className="overview-dashboard-shell" aria-label="Daily overview and current metrics">
   <header className="overview-heading"><h1>Daily overview</h1><time dateTime={today}>{format(new Date(),'EEEE, d MMMM yyyy')}</time></header>
   <div className="today-card-grid overview-card-grid">{cards.map(c=><button key={c.name} className={`today-metric overview-metric ${c.className}`} onClick={()=>onOpen(c.tab)}>
    <span className="today-metric-icon">{c.icon}</span>
@@ -137,6 +138,7 @@ export default function TodayDashboard({sleep,onOpen}:Props){
    <strong>{c.value}</strong><small>{c.detail}</small>
    {c.isSleep?<ProgressBar mode="sleep" value={lastSleep?.estimatedMinutes??null} target={720}/>:c.target&&<ProgressBar value={c.number??0} target={c.target}/>}
   </button>)}</div>
+  </section>
   <section className="panel today-trends overview-rolling"><div className="section-head"><div><h3>Rolling windows</h3></div><CalendarDays size={18}/></div>
    <div className="today-table-wrap"><table className="today-table"><colgroup><col className="rolling-metric-col"/><col/><col/><col/></colgroup><thead><tr><th>Metric</th>{windows.map(w=><th key={w.days}>{w.days}d</th>)}</tr></thead><tbody>
     <tr><th><Moon size={15}/> Sleep</th>{windows.map(w=><td key={w.days}><strong>{w.sleep===null?'—':minutesLabel(Math.round(w.sleep))}</strong><small>{w.sleepCount} nights</small></td>)}</tr>

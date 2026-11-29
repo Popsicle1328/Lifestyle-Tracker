@@ -7,7 +7,9 @@ import {db,downloadFile,exportCsv,exportWorkoutCsv,exportNutritionCsv,getPrefs,m
 import TodayDashboard from './TodayDashboard';
 import NutritionTracker from './Nutrition';
 import GoalsSettings from './GoalsSettings';
-import {analyzeSleepFluctuations,median} from './sleepAnalysis';
+import {median} from './sleepAnalysis';
+import SleepInsights from './SleepInsights';
+import {sleepBand} from './sleepPresentation';
 import {paddedDomain,hourTicks,clockCoordinate,sleepGradientStops} from './sleepChartScale';
 import WorkoutTracker from './Workout';
 import {activeMinutes} from './workoutLogic';
@@ -65,6 +67,7 @@ function ChartTooltip({active,payload,label,prefs}:{active?:boolean;payload?:Arr
 function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;mode:'duration'|'timing'}){
  const [endOffset,setEndOffset]=useState(0);
  const [days,setDays]=useState(14);
+ const chartScroll=useRef<HTMLDivElement>(null);
  const endDate=dateKey(subDays(today(),endOffset));
  const data=useMemo(()=>lastNDates(endDate,days).map(date=>{
   const r=records.find(x=>x.sleepDate===date);
@@ -78,6 +81,7 @@ function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;m
    range:r?.wakeup&&r.bedHour!==null&&r.wakeHour!==null?[r.bedHour,r.wakeHour]:null,
   };
  }),[endDate,days,records,prefs]);
+ useEffect(()=>{const el=chartScroll.current;if(el)el.scrollLeft=el.scrollWidth-el.clientWidth;},[endOffset,days,mode,records.length]);
  const complete=data.filter(d=>d.complete);
  const durationRange=paddedDomain(data.flatMap(d=>[d.bedMinutes,d.estimatedMinutes]),60,[0,720]);
  const durationDomain:[number,number]=[Math.max(0,durationRange[0]),durationRange[1]];
@@ -103,7 +107,7 @@ function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;m
   </div><select aria-label="Chart range" value={days} onChange={e=>{setDays(Number(e.target.value));setEndOffset(0)}}>
    <option value="14">14 days</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option>
   </select></div>
-  <div className="chart-overflow"><div className="chart-inner" style={{minWidth:Math.max(644,days*46),height:310}}>
+  <div className="chart-overflow" ref={chartScroll} tabIndex={0} role="region" aria-label={mode==='duration'?'Scroll sleep duration chart horizontally':'Scroll sleep rhythm chart horizontally'}><div className="chart-inner" style={{minWidth:Math.max(590,days*42),height:255}}>
    <ResponsiveContainer width="100%" height="100%">
     {mode==='duration'?<ComposedChart data={data} margin={{top:18,right:24,bottom:12,left:3}}>
      <defs><linearGradient id="sleep-adjusted-vertical-gradient" x1="0%" y1="100%" x2="0%" y2="0%">
@@ -199,13 +203,12 @@ function App(){
  const dateToday=dateKey(new Date());
  const recent=records.filter(r=>r.sleepDate>=dateKey(subDays(new Date(),29))&&r.sleepDate<=dateToday);
  const completeRecent=recent.filter(r=>r.estimatedMinutes!==null);
- const missed=completeRecent.filter(r=>r.status!=='ideal').length;
- const ideal=completeRecent.filter(r=>r.status==='ideal').length;
+ const missed=completeRecent.filter(r=>sleepBand(r.estimatedMinutes)!=='green').length;
+ const ideal=completeRecent.filter(r=>sleepBand(r.estimatedMinutes)==='green').length;
  const latest=[...records].reverse().find(r=>r.wakeup);
  const pending=records.find(r=>!r.wakeup);
  const seven=records.filter(r=>r.wakeup&&r.sleepDate>=dateKey(subDays(new Date(),6))&&r.sleepDate<=dateToday);
  const sevenMedian=median(seven.map(s=>s.estimatedMinutes!).filter(Number.isFinite));
- const fluctuation=useMemo(()=>analyzeSleepFluctuations(records,prefs).slice(0,7),[records,prefs]);
  const notify=(message:string)=>{setToast(message);window.setTimeout(()=>setToast(''),4000)};
  const nav=(next:Tab)=>{setTab(next);setShowMobileMenu(false);window.scrollTo({top:0,behavior:'smooth'})};
  const logNow=async(kind:'bed'|'wake')=>{try{
@@ -221,13 +224,13 @@ function App(){
  const deleteRecord=async(r:SleepRecord)=>{if(window.confirm(`Delete sleep record for ${r.sleepDate}?`)){await db.sleep.delete(r.id);notify('Sleep record removed.')}};
  const locked=tab==='study';
  const displayTitle=tab==='overview'?'Today':tab==='sleep'?'Sleep':tab==='workout'?'Workout':tab==='nutrition'?'Nutrition':tab==='settings'?'Settings':'Study';
- return <div className="app-shell">{IS_STAGING&&<div className="staging-ribbon" role="status">DAYMARK TEST ENVIRONMENT · SYNTHETIC DATA ONLY · NOT YOUR REAL RECORDS</div>}
+ return <div className={'app-shell section-'+tab}>{IS_STAGING&&<div className="staging-ribbon" role="status">DAYMARK TEST ENVIRONMENT · SYNTHETIC DATA ONLY · NOT YOUR REAL RECORDS</div>}
   <aside className={'sidebar '+(showMobileMenu?'show':'')}><Logo/><div className="sidebar-section-label">YOUR SPACE</div>
    <nav><button className={'nav-item '+(tab==='overview'?'active':'')} onClick={()=>nav('overview')}><Home size={19}/> Today</button>
     <div className="sidebar-section-label inner">TRACKERS</div>{moduleList.map(([id,name,icon])=><button key={id} className={'nav-item '+(tab===id?'active':'')+(id==='study'?' muted':'')} onClick={()=>nav(id)}>{icon}<span>{name}</span>{id==='study'?<Lock size={13} className="lock-icon"/>:<span className="active-indicator"/>}</button>)}</nav>
    <div className="sidebar-bottom"><button className={'nav-item '+(tab==='settings'?'active':'')} onClick={()=>nav('settings')}><Settings2 size={19}/> Settings & backup</button>
     <button className="theme-control" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='light'?<Moon size={17}/>:<Sunrise size={17}/>} {theme==='light'?'Switch to dark mode':'Switch to light mode'}</button>
-    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>Daymark v0.8.1 {IS_STAGING?'TEST':'LIVE'} - Sleep / Workout / Nutrition</small>
+    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>Daymark v0.8.2 {IS_STAGING?'TEST':'LIVE'} - Sleep / Workout / Nutrition</small>
    </div></aside>
   <main className="main"><header className="topbar"><button aria-label="Toggle navigation" className="hamburger" onClick={()=>setShowMobileMenu(v=>!v)}><Menu size={22}/></button>
    <div className="breadcrumbs">DAYMARK <span>/</span> {displayTitle.toUpperCase()}</div><div className="header-right"><button className="header-theme" aria-label="Toggle dark mode" title="Change theme" onClick={()=>setTheme(t=>t==='light'?'dark':'light')}>{theme==='light'?<Moon size={18}/>:<Sunrise size={18}/>}</button><Pill tone="green"><span className="tiny-dot"/> Local-first</Pill><div className="avatar">D</div></div></header>
@@ -235,22 +238,18 @@ function App(){
     {tab==='overview'&&<TodayDashboard sleep={records} sleepPrefs={prefs} onOpen={nav}/>}
     {tab==='workout'&&<WorkoutBoundary onSettings={()=>nav('settings')}><WorkoutTracker notify={notify}/></WorkoutBoundary>}
     {tab==='nutrition'&&<NutritionTracker notify={notify}/>}
-    {tab==='sleep'&&<>
+    {tab==='sleep'&&<div className="sleep-page">
      {records.some(r=>r.isDemo)&&<div className="demo-banner"><Info size={16}/> DEMO nights are loaded for testing. They are not your actual sleep records.</div>}
-     <div className="page-heading"><div><div className="eyebrow">REST, REFLECT, REPEAT</div><h1>Your sleep journal<span className="heading-spark">*</span></h1><p>Review your patterns, adjust your entries, and separate actual time in bed from the assumed sleep estimate.</p></div><div className="heading-actions"><Pill tone="purple"><CalendarDays size={14}/>{format(new Date(),'EEE, MMM d')}</Pill><Button kind="outline" onClick={()=>setModal('new')}><Plus size={17}/> Add night</Button></div></div>
-     <div className="hero"><div className="hero-copy"><div className="hero-kicker">YOUR SLEEP SPACE</div><h2>Make room for<br/><em>better rest.</em></h2><p>Capture bedtime and wake-up with one tap, or edit records manually.</p><div className="hero-actions"><Button onClick={()=>void logNow(pending?'wake':'bed')}>{pending?<Sunrise size={17}/>:<Moon size={17}/>} {pending?"I'm awake now":'Going to bed now'}</Button><Button kind="soft" onClick={()=>setModal(pending??'new')}><Clock3 size={17}/> {pending?'Edit active night':'Manual entry'}</Button></div>{pending&&<div className="pending-note">In bed since {timeOf(pending.bedtime)} - Assigned to {fmtDate(pending.sleepDate)}</div>}</div><div className="hero-art" aria-hidden="true"><div className="orb orb1"/><div className="orb orb2"/><div className="moon-crescent"/><span className="star one">*</span><span className="star two">*</span><div className="art-pill">Rest matters</div></div></div>
-     <div className="stat-grid"><Stat tone="purple" icon={<BedDouble size={20}/>} label="Latest time in bed" value={minutesLabel(latest?.bedMinutes??null)} sub={latest?`Night of ${fmtDate(latest.sleepDate)}`:'Awaiting a record'}/><Stat tone="peach" icon={<Moon size={20}/>} label="Adjusted estimate" value={minutesLabel(latest?.estimatedMinutes??null)} sub={`Time in bed minus ${prefs.latencyMinutes} min`}/><Stat tone="mint" icon={<TrendingUp size={20}/>} label="7-day median" value={minutesLabel(sevenMedian===null?null:Math.round(sevenMedian))} sub={`${seven.length} recorded nights - resilient to outliers`}/><Stat tone="coral" icon={<Activity size={20}/>} label="Outside ideal - 30 days" value={String(missed)} sub={`${ideal} ideal / ${completeRecent.length} completed`}/></div>
-     <div className="charts-stack"><Graph records={records} prefs={prefs} mode="duration"/><Graph records={records} prefs={prefs} mode="timing"/></div>
-     <div className="insights-grid"><div className="panel"><div className="section-head"><div><div className="eyebrow">ROBUST SLEEP ANALYSIS</div><h3>Notable fluctuations</h3><p>A large bedtime or wake-up shift is compared to the previous consecutive night; otherwise duration is compared with the median of up to 14 earlier nights (minimum 5). Threshold: {prefs.fluctuationMinutes} min.</p></div><Activity size={20}/></div>
-      {fluctuation.length?fluctuation.map(x=><div className="insight-row" key={x.id}><span className={'insight-icon '+(x.kind==='timing'?'warn':'good')}>{x.kind==='timing'?<Clock3 size={16}/>:<TrendingUp size={16}/>}</span><div><strong>{fmtDate(x.sleepDate)} - {x.title}</strong><small>{x.detail}</small></div><Pill tone={x.kind==='timing'?'orange':x.status==='ideal'?'green':x.status==='below'?'red':'orange'}>{x.kind==='timing'?'Timing':'Duration'}</Pill></div>):<div className="empty-small">More history is needed before a meaningful fluctuation can be identified.</div>}
-     </div><div className="panel"><div className="section-head"><div><div className="eyebrow">LAST 30 DAYS</div><h3>Monthly snapshot</h3><p>Completed nights only. Unrecorded days remain separate.</p></div></div><div className="snapshot"><div className="snapshot-big"><strong>{missed}</strong><span>nights outside<br/>ideal range</span></div><div className="snapshot-bars"><div className="snapshot-line"><span>Within ideal</span><b>{ideal}</b></div><div className="mini-bar"><div style={{width:`${completeRecent.length?ideal/completeRecent.length*100:0}%`,background:'#43b99a'}}/></div><div className="snapshot-line"><span>Outside ideal</span><b>{missed}</b></div><div className="mini-bar"><div style={{width:`${completeRecent.length?missed/completeRecent.length*100:0}%`,background:'#e6a36c'}}/></div><div className="snapshot-line"><span>Unrecorded / incomplete</span><b>{30-completeRecent.length}</b></div></div></div></div></div>
-     <div className="panel history"><div className="section-head"><div><div className="eyebrow">YOUR LOGBOOK</div><h3>Sleep history</h3><p>Tap Edit to correct the recorded times. Dates assign nights, they do not alter actual timestamps.</p></div><Button kind="outline" onClick={()=>setModal('new')}><Plus size={16}/> Add record</Button></div><div className="table-wrap"><table><thead><tr><th>Night</th><th>Bedtime</th><th>Wake-up</th><th>In bed</th><th>Adjusted</th><th>Status</th><th>Actions</th></tr></thead><tbody>{[...records].reverse().map(r=><tr key={r.id}><td><strong>{fmtDate(r.sleepDate,'MMM d, yyyy')}</strong> {r.isDemo&&<Pill tone="purple">DEMO</Pill>}</td><td>{timeOf(r.bedtime)}</td><td>{r.wakeup?timeOf(r.wakeup):'Open'}</td><td>{minutesLabel(r.bedMinutes)}</td><td>{minutesLabel(r.estimatedMinutes)}</td><td><Pill tone={r.status==='ideal'?'green':r.status==='below'?'red':r.status==='above'?'orange':'purple'}>{r.status}</Pill></td><td><button className="tiny-action" onClick={()=>setModal(r)}>Edit</button><button className="tiny-action delete" aria-label="Delete record" onClick={()=>void deleteRecord(r)}><Trash2 size={15}/></button></td></tr>)}</tbody></table></div></div>
-    </>}
+     <div className="hero sleep-journal-hero"><div className="hero-copy"><div className="hero-kicker">YOUR SLEEP SPACE</div><h2>Your sleep<br/><em>journal.</em></h2><p>Log your bedtime and wake-up. See how your rest changes over time.</p><div className="hero-actions"><Button onClick={()=>void logNow(pending?'wake':'bed')}>{pending?<Sunrise size={17}/>:<Moon size={17}/>} {pending?"I'm awake now":'Going to bed now'}</Button><Button kind="soft" onClick={()=>setModal(pending??'new')}><Clock3 size={17}/> {pending?'Edit active night':'Manual entry'}</Button></div>{pending&&<div className="pending-note">In bed since {timeOf(pending.bedtime)} · Night of {fmtDate(pending.sleepDate)}</div>}</div><div className="hero-art" aria-hidden="true"><div className="orb orb1"/><div className="orb orb2"/><div className="moon-crescent"/><span className="star one">✦</span><span className="star two">✦</span></div></div>
+     <div className="stat-grid"><Stat tone="purple" icon={<BedDouble size={20}/>} label="Latest time in bed" value={minutesLabel(latest?.bedMinutes??null)} sub={latest?`Night of ${fmtDate(latest.sleepDate)}`:'Awaiting a record'}/><Stat tone="peach" icon={<Moon size={20}/>} label="Adjusted estimate" value={minutesLabel(latest?.estimatedMinutes??null)} sub={`Time in bed minus ${prefs.latencyMinutes} min`}/><Stat tone="mint" icon={<TrendingUp size={20}/>} label="7-day median" value={minutesLabel(sevenMedian===null?null:Math.round(sevenMedian))} sub={`${seven.length} recorded nights`}/><Stat tone="coral" icon={<Activity size={20}/>} label="Outside ideal · 30 days" value={String(missed)} sub={`${ideal} ideal / ${completeRecent.length} completed`}/></div>
+     <div className="charts-stack sleep-chart-stack"><Graph records={records} prefs={prefs} mode="duration"/><Graph records={records} prefs={prefs} mode="timing"/></div>
+     <SleepInsights records={records} prefs={prefs} onEdit={setModal} onDelete={r=>void deleteRecord(r)} onAdd={()=>setModal('new')}/>
+    </div>}
     {locked&&<div className="locked-panel"><GraduationCap size={37}/><h2>Study and 24-hour planner</h2><p>This will become part of your complete daily time tracker. We have not defined its logging rules yet.</p><Button kind="outline" onClick={()=>nav('overview')}><ArrowLeft size={16}/> Back to Today</Button></div>}
     {tab==='settings'&&<><div className="page-heading"><div><div className="eyebrow">PERSONALISE DAYMARK</div><h1>Settings & backup</h1><p>Set your own goals and export data regularly.</p></div><button className="action-outline" onClick={()=>setTheme(t=>t==='light'?'dark':'light')}>{theme==='light'?<Moon size={16}/>:<Sunrise size={16}/>} {theme==='light'?'Dark mode':'Light mode'}</button></div><GoalsSettings notify={notify}/><StorageSafetyPanel/><Settings prefs={prefs} setPrefs={setPrefs} notify={notify}/></>}
    </div>}
    <footer>Your data stays on this device. Back it up regularly.</footer></main>
-  <div className="mobile-bottom"><button className={tab==='overview'?'selected':''} onClick={()=>nav('overview')}><Home size={20}/><small>Today</small></button><button className={tab==='sleep'?'selected':''} onClick={()=>nav('sleep')}><Moon size={20}/><small>Sleep</small></button><button className={tab==='workout'?'selected':''} onClick={()=>nav('workout')}><Dumbbell size={20}/><small>Workout</small></button><button className={tab==='nutrition'?'selected':''} onClick={()=>nav('nutrition')}><Utensils size={20}/><small>Nutrition</small></button><button className={tab==='settings'?'selected':''} onClick={()=>nav('settings')}><Settings2 size={20}/><small>Settings</small></button></div>
+  <nav className="mobile-bottom" aria-label="Primary navigation"><button className={tab==='overview'?'selected':''} onClick={()=>nav('overview')}><Home size={20}/><small>Home</small></button><button className={tab==='sleep'?'selected':''} onClick={()=>nav('sleep')}><Moon size={20}/><small>Sleep</small></button><button className={tab==='workout'?'selected':''} onClick={()=>nav('workout')}><Dumbbell size={20}/><small>Workout</small></button><button className={tab==='nutrition'?'selected':''} onClick={()=>nav('nutrition')}><Utensils size={20}/><small>Nutrition</small></button><button className={tab==='settings'?'selected':''} onClick={()=>nav('settings')}><Settings2 size={20}/><small>Settings</small></button></nav>
   {modal&&<EntryModal prefs={prefs} existing={modal==='new'?undefined:modal} close={()=>setModal(null)}/>}
   {toast&&<div className="toast"><Check size={17}/>{toast}</div>}
  </div>;

@@ -4,6 +4,7 @@ import {registerSW} from 'virtual:pwa-register';
 import App from './App';
 import './styles.css';
 import './styles.polish.css';
+import './styles.sleep-v082.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
  <React.StrictMode><App/></React.StrictMode>
