@@ -4,6 +4,8 @@ import {format,parseISO,subDays} from 'date-fns';
 import {Bar,BarChart,CartesianGrid,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
 import {Check,ChevronDown,Droplets,Edit3,Flame,Info,Plus,Save,Trash2,Utensils} from 'lucide-react';
 import {db,getNutritionPrefs} from './db';
+import {resolveTargets} from './targetLogic';
+import {DEFAULT_NUTRITION_PREFS} from './models';
 import {foodTotals} from './nutritionLogic';
 import FoodThumb from './FoodThumb';
 import type {FoodDefinition,FoodLog,FoodSnapshot,WaterLog} from './models';
@@ -59,9 +61,10 @@ export default function NutritionTracker({notify}:{notify:(message:string)=>void
   await db.foodLogs.put({id:old?.id??crypto.randomUUID(),date:selectedDay,foodId:active.id,portions:count,foodSnapshot:old&&old.foodId===active.id?old.foodSnapshot:snapshot(active),at:old?.at??now,note});setEditLogId(null);setNote('');setPortions('1');notify(old?'Food entry updated':'Food logged');
  }
  async function addWater(amount:number){if(!Number.isFinite(amount)||amount<=0||amount>10000)return notify('Enter a valid water amount in mL.');const now=new Date().toISOString();await db.waterLogs.add({id:crypto.randomUUID(),date:selectedDay,amountMl:amount,at:now});notify(`${amount} mL water recorded`)}
- const proteinTarget=goals?.proteinTarget===undefined?120:goals.proteinTarget;
- const waterTarget=goals?.waterTargetMl===undefined?2100:goals.waterTargetMl;
- const calorieTarget=goals?.calorieTarget??null;
+ const effective=resolveTargets(goals??DEFAULT_NUTRITION_PREFS);
+ const proteinTarget=effective.protein;
+ const waterTarget=effective.waterMl;
+ const calorieTarget=effective.calories;
  return <div className="nutrition-page">
   <div className="page-heading"><div><div className="eyebrow">FUEL YOUR DAY</div><h1>Nutrition & hydration</h1><p>Build your own food library. Every log keeps the nutrition values recorded at the time.</p></div><span className="workout-chip"><Utensils size={16}/> Local food database</span></div>
   <div className="panel nutrition-date"><label className="workout-input">Logging date<input type="date" value={selectedDay} onChange={e=>setSelectedDay(e.target.value)}/></label><span className="micro-text">Dates on charts use abbreviated months (Jan, Feb, Nov).</span></div>

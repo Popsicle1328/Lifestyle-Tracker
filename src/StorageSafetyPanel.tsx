@@ -1,18 +1,19 @@
 import {useEffect,useState} from 'react';
-import {db,downloadFile,makeBackup} from './db';
+import {db,downloadFile,makeBackup,restoreBackup} from './db';
 import {IS_STAGING} from './stagingConfig';
+import {disconnectBackupFolder,getBackupFolderStatus,readExternalBackup,selectBackupFolder,writeExternalBackup,type BackupFolderStatus} from './externalBackups';
 
-/** OPFS snapshots protect against accidental table changes but NOT site-data deletion. */
+/** OPFS snapshots help with errors in the live database, but not site-data deletion. */
 const FOLDER=IS_STAGING?'daymark-test-snapshots':'daymark-production-snapshots';
 type Backup=Awaited<ReturnType<typeof makeBackup>>;
 type SafetyFile={kind:'daymark-safety-v1';createdAt:string;reason:string;checksum:string;data:Backup};
-const isoDay=()=>new Date().toISOString().slice(0,10);
+const isoDay=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 const sha256=async(data:string)=>{
  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(data));
  return Array.from(new Uint8Array(hash)).map(n=>n.toString(16).padStart(2,'0')).join('');
 };
 async function snapshotDirectory(){
- if(!navigator.storage?.getDirectory)throw Error('Automatic local snapshots are unavailable in this browser. External JSON download is still available.');
+ if(!navigator.storage?.getDirectory)throw Error('Browser-private snapshots unavailable; export JSON or choose an external folder.');
  const root=await navigator.storage.getDirectory();
  return root.getDirectoryHandle(FOLDER,{create:true});
 }
@@ -23,33 +24,34 @@ async function listRawFiles(){
  }
  return files.sort((a,b)=>b.modified-a.modified).map(x=>x.name);
 }
-export async function createSafetySnapshot(reason='scheduled'){
- const data=await makeBackup();const serialized=JSON.stringify(data);
- const stamp=new Date().toISOString().replaceAll(':','-');
- const dir=await snapshotDirectory();
- let name=reason==='before-import'?`before-import-${stamp}.json`:`recent-${stamp}.json`;
- if(reason==='startup'){
-  const daily=`daily-${isoDay()}.json`;
-  try{await dir.getFileHandle(daily);}catch{name=daily;}
- }
- const file:SafetyFile={kind:'daymark-safety-v1',createdAt:new Date().toISOString(),reason,checksum:await sha256(serialized),data};
- const handle=await dir.getFileHandle(name,{create:true});
- const writable=await handle.createWritable();await writable.write(JSON.stringify(file));await writable.close();
- const check=JSON.parse(await (await handle.getFile()).text()) as SafetyFile;
- if(check.kind!=='daymark-safety-v1'||check.checksum!==await sha256(JSON.stringify(check.data))){
-  throw Error('Backup verification failed; do not rely on this snapshot.');
- }
- // Retain daily and pre-import snapshots separately.
- const all=await listRawFiles();
- for(const prefix of ['daily-','recent-','before-import-']){
-  const keep=prefix==='daily-'?30:prefix==='recent-'?24:20;
-  const group=all.filter(n=>n.startsWith(prefix));
-  for(const obsolete of group.slice(keep))await dir.removeEntry(obsolete);
- }
- return name;
+let snapshotQueue:Promise<unknown>=Promise.resolve();
+export function createSafetySnapshot(reason='scheduled'):Promise<string>{
+ const task=snapshotQueue.then(async()=>{
+  const data=await makeBackup();const serialized=JSON.stringify(data);
+  const stamp=new Date().toISOString().replaceAll(':','-');
+  const dir=await snapshotDirectory();
+  const name=reason==='before-import'?`before-import-${stamp}.json`:`daily-${isoDay()}.json`;
+  const file:SafetyFile={kind:'daymark-safety-v1',createdAt:new Date().toISOString(),reason,checksum:await sha256(serialized),data};
+  const handle=await dir.getFileHandle(name,{create:true});
+  const writable=await handle.createWritable();
+  try{await writable.write(JSON.stringify(file));await writable.close();}
+  catch(e){try{await writable.abort();}catch{}throw e;}
+  const check=JSON.parse(await (await handle.getFile()).text()) as SafetyFile;
+  if(check.kind!=='daymark-safety-v1'||check.checksum!==await sha256(JSON.stringify(check.data)))throw Error('Snapshot verification failed.');
+  const all=await listRawFiles();
+  // Keep five dated snapshots, and two additional pre-import recovery points.
+  for(const prefix of ['daily-','before-import-']){
+   const group=all.filter(n=>n.startsWith(prefix)).sort().reverse();
+   for(const obsolete of group.slice(prefix==='daily-'?5:2))await dir.removeEntry(obsolete);
+  }
+  // Preserve older legacy "recent" files for possible recovery; do not auto-delete historical backups.
+  return name;
+ });
+ snapshotQueue=task.then(()=>undefined,()=>undefined);
+ return task;
 }
 export async function downloadSnapshot(name:string){
- if(!/^(daily|recent|before-import)-[A-Za-z0-9:._-]+\.json$/.test(name))throw Error('Invalid snapshot name.');
+ if(!/^(daily|before-import)-[A-Za-z0-9:._-]+\.json$/.test(name))throw Error('Invalid snapshot name.');
  const dir=await snapshotDirectory();const f=await dir.getFileHandle(name);
  const file=JSON.parse(await (await f.getFile()).text()) as SafetyFile;
  if(file.kind!=='daymark-safety-v1'||file.checksum!==await sha256(JSON.stringify(file.data)))throw Error('Snapshot checksum mismatch.');
@@ -58,41 +60,63 @@ export async function downloadSnapshot(name:string){
 let started=false;
 export function beginSafetySnapshots(){
  if(started)return;started=true;
- const save=(reason:string)=>void createSafetySnapshot(reason).catch(error=>console.warn('Daymark TEST snapshot unavailable:',error));
+ const save=(reason:string)=>{
+  void createSafetySnapshot(reason).catch(error=>console.warn('Daymark internal snapshot unavailable:',error));
+  void writeExternalBackup(reason==='background').catch(error=>console.warn('Daymark external backup unavailable:',error));
+ };
  save('startup');
  window.setInterval(()=>{if(!document.hidden)save('scheduled')},300000);
- document.addEventListener('visibilitychange',()=>{if(document.hidden)save('background')});
+ document.addEventListener('visibilitychange',()=>save(document.hidden?'background':'resumed'));
+ window.addEventListener('focus',()=>save('resumed'));
 }
 type Counts={sleep:number;sets:number;sessions:number;food:number;water:number};
 export default function StorageSafetyPanel(){
  const [counts,setCounts]=useState<Counts|null>(null);
  const [files,setFiles]=useState<string[]>([]);
+ const [external,setExternal]=useState<BackupFolderStatus|null>(null);
  const [storage,setStorage]=useState('Checking...');
  const [message,setMessage]=useState('');
  const refresh=async()=>{
   const [sleep,sets,sessions,food,water]=await Promise.all([db.sleep.count(),db.workoutSets.count(),db.workoutSessions.count(),db.foodLogs.count(),db.waterLogs.count()]);
   setCounts({sleep,sets,sessions,food,water});
-  try{setFiles(await listRawFiles());}catch(e){setStorage('Internal snapshots unsupported; use Download backup.');}
-  try{
-   const persisted=await navigator.storage?.persisted?.();
-   const usage=await navigator.storage?.estimate?.();
-   setStorage(`${persisted?'Persistent storage granted':'Best-effort storage'} · ${(usage?.usage??0)/1048576<1?'<1':((usage?.usage??0)/1048576).toFixed(1)} MB used`);
-  }catch{setStorage('Storage status unavailable');}
+  try{setFiles(await listRawFiles());}catch{setFiles([]);}
+  try{setExternal(await getBackupFolderStatus());}catch(e){setMessage('External folder status: '+String(e));}
+  try{const persisted=await navigator.storage?.persisted?.();const usage=await navigator.storage?.estimate?.();setStorage(`${persisted?'Persistent storage granted':'Best-effort browser storage'} · ${((usage?.usage??0)/1048576).toFixed(1)} MB`);}catch{setStorage('Storage status unavailable');}
  };
- useEffect(()=>{void refresh().catch(e=>setMessage(String(e)));},[]);
- const run=async(fn:()=>Promise<unknown>,success:string)=>{try{await fn();await refresh();setMessage(success);}catch(e){setMessage(e instanceof Error?e.message:String(e));}};
- return <section className="panel staging-safety-panel" aria-label="Staging storage safety">
-  <div className="section-head"><div><div className="eyebrow">TEST DATA SAFETY</div><h3>Storage diagnostics & snapshots</h3><p>{IS_STAGING?'Everything shown here belongs to this TEST site only.':'Production records: take an off-device backup before major updates.'}</p></div></div>
-  <div className="safety-meta"><span>{storage}</span><span>Saved snapshots: {files.length}</span></div>
-  <p style={{fontSize:13}}>Records: {counts?`${counts.sleep} sleep · ${counts.sessions} workouts · ${counts.sets} sets · ${counts.food} food logs · ${counts.water} water logs`:'Loading...'}</p>
+ useEffect(()=>{void refresh().catch(e=>setMessage(String(e)));const listener=()=>void refresh();window.addEventListener('daymark-external-backup-changed',listener);return()=>window.removeEventListener('daymark-external-backup-changed',listener);},[]);
+ const run=async(fn:()=>Promise<unknown>,success:string)=>{try{const result=await fn();await refresh();setMessage(success+(typeof result==='string'?' · '+result:''));}catch(e){setMessage(e instanceof Error?e.message:String(e));}};
+ const restore=async(name:string)=>{
+  const data=await readExternalBackup(name);
+  const record=data&&typeof data==='object'?data as {sleep?:unknown[];workoutSessions?:unknown[];foodLogs?:unknown[];waterLogs?:unknown[]}:{};
+  if(!window.confirm(`Restore ${name}? Only missing records are merged; existing entries are never deleted or overwritten.\n\nBackup contains ${record.sleep?.length??0} sleep entries, ${record.workoutSessions?.length??0} workouts, ${record.foodLogs?.length??0} food logs and ${record.waterLogs?.length??0} water logs.`))throw Error('Restore cancelled; no records changed.');
+  try{await createSafetySnapshot('before-import');}catch(e){console.warn('Pre-import OPFS snapshot unavailable; the external backup remains unchanged:',e);}
+  const imported=await restoreBackup(data);
+  return `Merged ${imported.sleep} new sleep nights and ${imported.sessions} workouts; other new records were also merged.`;
+ };
+ return <section className="panel staging-safety-panel" aria-label="Storage safety">
+  <div className="section-head"><div><div className="eyebrow">DATA PROTECTION</div><h3>Automatic backups</h3><p>Five rolling daily backups in a folder you choose, plus browser-private recovery snapshots.</p></div></div>
+  <div className="safety-meta"><span>{storage}</span><span>{files.filter(f=>f.startsWith('daily-')).length}/5 internal days</span></div>
+  <p className="micro-text">Records: {counts?`${counts.sleep} sleep · ${counts.sessions} workouts · ${counts.sets} sets · ${counts.food} food · ${counts.water} water`:'Loading...'}</p>
+  <div className="backup-destination-box">
+   <strong>External backup folder</strong>
+   <span>{external?.configured?`${external.folderName??'Selected folder'} · ${external.permission==='granted'?'Ready':'Access needs renewal'}`:'Not connected'}</span>
+   {external?.lastSaved&&<small>Last verified backup: {new Date(external.lastSaved).toLocaleString()}</small>}
+   <div className="safety-actions">
+    <button className="btn primary" onClick={()=>void run(()=>selectBackupFolder(), 'Backup folder selected and verified.')} disabled={external?.supported===false}>{external?.configured?'Change / reauthorize folder':'Choose backup folder'}</button>
+    {external?.configured&&<button className="btn outline" onClick={()=>void run(async()=>{const file=await writeExternalBackup(true);if(!file)throw Error('Write permission missing. Reauthorize the folder.');return file;},'Verified external backup saved')}>Back up now</button>}
+    {external?.configured&&<button className="btn outline" onClick={()=>{if(confirm('Disconnect the folder? Existing backup files will not be deleted.'))void run(disconnectBackupFolder,'Folder disconnected; previous backups were kept.');}}>Disconnect</button>}
+   </div>
+   {external?.supported===false&&<p className="micro-text">Your browser lacks a folder picker. Use Download external backup below.</p>}
+   {external?.configured&&external.permission!=='granted'&&<p className="micro-text">Automatic writing is paused until you choose the folder again and grant permission.</p>}
+   {external?.files&&external.files.length>0&&<div className="backup-file-list"><strong>Available daily copies</strong>{external.files.map(name=><div key={name}><span>{name.replace(/^daymark-(test|live)-/,'')}</span><button className="btn outline" onClick={()=>void run(()=>restore(name),'Restore completed')}>Restore missing records</button></div>)}</div>}
+  </div>
   <div className="safety-actions">
-   <button className="btn primary" onClick={()=>void run(async()=>{const backup=await makeBackup();downloadFile(`daymark-${IS_STAGING?'TEST':'production'}-external-${isoDay()}.json`,new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));},'External JSON download requested. Verify it exists in Downloads.')}>Download external backup</button>
-   <button className="btn outline" onClick={()=>void run(()=>createSafetySnapshot('manual'),'Verified internal snapshot created.')}>Create internal snapshot</button>
-   <button className="btn outline" onClick={()=>void run(async()=>{if(!navigator.storage?.persist)throw Error('Persistent storage request unsupported.');const yes=await navigator.storage.persist();if(!yes)throw Error('Browser declined persistent storage; external backups are essential.');},'Persistent storage approved.')}>Request persistent storage</button>
-   <button className="btn outline" onClick={()=>void run(refresh,'Database health refreshed.')}>Refresh counts</button>
-   {files[0]&&<button className="btn outline" onClick={()=>void run(()=>downloadSnapshot(files[0]),'Latest verified snapshot downloaded.')}>Download latest internal snapshot</button>}
+   <button className="btn outline" onClick={()=>void run(async()=>{const backup=await makeBackup();downloadFile(`daymark-${IS_STAGING?'TEST':'production'}-external-${isoDay()}.json`,new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));},'Download requested; confirm the file is in Downloads.')}>Download JSON backup</button>
+   <button className="btn outline" onClick={()=>void run(()=>createSafetySnapshot('manual'),'Verified browser snapshot saved')}>Save browser snapshot</button>
+   <button className="btn outline" onClick={()=>void run(async()=>{if(!navigator.storage?.persist)throw Error('Persistent storage unsupported.');if(!await navigator.storage.persist())throw Error('Persistent storage denied.');},'Persistent storage granted.')}>Protect browser storage</button>
+   {files[0]&&<button className="btn outline" onClick={()=>void run(()=>downloadSnapshot(files[0]),'Internal snapshot download requested')}>Download latest browser snapshot</button>}
   </div>
   <p className="safety-status" role="status">{message}</p>
-  <p style={{fontSize:12,opacity:.85}}>Automatic internal snapshots run while Daymark is open. They are stored in browser-private storage and will also disappear if this site's data is cleared. Only an exported copy in Downloads or another device/cloud location is an independent backup.</p>
+  <p className="micro-text">External files survive clearing this site's browser data. Backups are updated while Daymark is open and the folder remains writable; closed apps cannot perform guaranteed daily backups. Browser-private snapshots alone are not disaster recovery. Test restoring a backup before relying on it.</p>
  </section>;
 }
