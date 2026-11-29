@@ -61,7 +61,7 @@ describe('Daymark production data protection',()=>{
  });
  it('rejects importing a TEST backup into production',async()=>{
   const backup=await makeBackup();
-  await expect(restoreBackup({...backup,environment:'staging'})).rejects.toThrow(/TEST backup/i);
+  await expect(restoreBackup({...backup,environment:'staging'})).rejects.toThrow(/backup from the Test app cannot be imported/i);
   await expect(restoreBackup({environment:'production',app:'daymark',schemaVersion:3,sleep:[{id:'broken'}]})).rejects.toThrow();
   expect(await db.sleep.count()).toBe(1);
  });
