@@ -131,7 +131,20 @@ export default function TodayDashboard({sleep,onOpen}:Props){
  const waterSeries=waterDates.map(date=>({date,value:Math.round(waters.filter(w=>w.date===date).reduce((sum,w)=>sum+w.amountMl,0)/10)/100}));
  return <div className="today-view overview-v080">
   <section className="overview-dashboard-shell" aria-label="Daily overview and current metrics">
-  <header className="overview-heading"><h1>Daily overview</h1><time dateTime={today}>{format(new Date(),'EEEE, d MMMM yyyy')}</time></header>
+  <header className="overview-hero-card">
+   <div className="overview-hero-copy">
+    <span className="overview-hero-kicker">DAILY OVERVIEW</span>
+    <h1>Your day, in one place.</h1>
+    <p>Sleep, nutrition, training, and recovery — all within reach.</p>
+    <time dateTime={today}>{format(new Date(),'EEEE, d MMMM yyyy')}</time>
+   </div>
+   <div className="overview-hero-art" aria-hidden="true">
+    <span className="overview-hero-badge moon"><Moon size={18}/><em>Sleep</em></span>
+    <span className="overview-hero-badge water"><Droplets size={18}/><em>Hydration</em></span>
+    <span className="overview-hero-badge food"><Utensils size={18}/><em>Nutrition</em></span>
+    <span className="overview-hero-badge training"><Dumbbell size={18}/><em>Workout</em></span>
+   </div>
+  </header>
   <div className="today-card-grid overview-card-grid">{cards.map(c=><button key={c.name} className={`today-metric overview-metric ${c.className}`} onClick={()=>onOpen(c.tab)}>
    <span className="today-metric-icon">{c.icon}</span>
    <span className="today-metric-title">{c.name}</span>
