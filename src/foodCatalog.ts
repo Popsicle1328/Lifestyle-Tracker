@@ -12,7 +12,19 @@ const perGram=(v:Values):Pick<FoodDefinition,'portionAmount'|'portionUnit'|'calo
 });
 const generic='https://suhri.in/nutrition/calories-in-indian-foods';
 const usdaChicken='https://fdc.nal.usda.gov/';
+export const NEW_BRANDED_FOOD_IDS = [
+ 'starter-muscleblaze-yeast-rich-chocolate',
+ 'starter-amul-blueberry-protein-shake'
+] as const;
 export const STARTER_FOODS:StarterFood[]=[
+ {id:'starter-muscleblaze-yeast-rich-chocolate',name:'MB Yeast Protein — Rich Chocolate (MuscleBlaze)',portionAmount:36,portionUnit:'g scoop',calories:149.49,protein:26,carbs:6.49,fat:2.2,
+  categories:['Supplements','Protein','High protein','Vegetarian','MuscleBlaze'],brand:'MuscleBlaze',imageKey:'mb-yeast-protein',sourceKind:'third_party',
+  sourceLabel:'Myntra product nutrition panel (Rich Chocolate, 36 g scoop)',sourceUrl:'https://www.myntra.com/proteins/muscleblaze/muscleblaze-yeast-protein-powder-rich-chocolate---1kg/45124620/buy',
+  portionNote:'One 36 g scoop of powder mixed with WATER only. Log milk separately. Confirm the values against your exact pack label.'},
+ {id:'starter-amul-blueberry-protein-shake',name:'Amul Protein Shake — Blueberry (200 mL)',portionAmount:200,portionUnit:'mL bottle',calories:138,protein:20,carbs:19,fat:1.5,
+  categories:['Drinks','Dairy','Protein','High protein','Amul'],brand:'Amul',imageKey:'amul-blueberry-protein',sourceKind:'third_party',
+  sourceLabel:'Retail pack nutrition panel; calories and protein cross-checked against Amul',sourceUrl:'https://www.bigbasket.com/pd/40361195/amul-blueberry-protein-shake-200-ml/',
+  portionNote:'One 200 mL ready-to-drink bottle. Label lists 138 kcal, 20 g protein, 19 g carbohydrates and 1.5 g fat. Check your bottle for changes.'},
  {id:'starter-egg-whole',name:'Egg — whole, large',portionAmount:1,portionUnit:'egg',calories:72,protein:6.3,carbs:0.4,fat:4.8,categories:['Non-veg','Eggs','Breakfast','Protein'],imageKey:'egg',sourceKind:'generic',sourceLabel:'Generic egg nutrition estimate',sourceUrl:'https://www.swastya.ai/blog/how-much-protein-per-day',portionNote:'1 large egg, about 50 g edible portion; preparation oil is not included.'},
  {id:'starter-brown-bread',name:'Brown bread — plain',portionAmount:1,portionUnit:'slice',calories:75,protein:3.2,carbs:13,fat:1.1,categories:['Bread','Breakfast','Vegetarian'],imageKey:'bread',sourceKind:'generic',sourceLabel:'Generic Indian bread estimate',sourceUrl:generic,portionNote:'Assumes a roughly 30 g slice; brown bread varies by brand and is not always 100% whole wheat.'},
  {id:'starter-wholewheat-bread',name:'Whole wheat bread — plain',portionAmount:1,portionUnit:'slice',calories:76,protein:3.7,carbs:12.9,fat:1.1,categories:['Bread','Breakfast','Vegetarian'],imageKey:'bread',sourceKind:'generic',sourceLabel:'Estimated from 100 g whole-wheat bread',sourceUrl:generic,portionNote:'1 slice assumed 30 g; check your loaf label for actual slice weight.'},

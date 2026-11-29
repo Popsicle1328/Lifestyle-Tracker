@@ -3,7 +3,7 @@ import {z} from 'zod';
 import {DEFAULT_PREFS,type Preferences,type SleepRecord,type ExerciseDefinition,type WorkoutSession,type WorkoutSet,type CardioInterval,type AppMeta,type FoodDefinition,type FoodLog,type WaterLog,type NutritionPrefs,DEFAULT_NUTRITION_PREFS} from './models';
 import {checkInterval} from './logic';
 import {createDemoData,initialExercises} from './demo';
-import {makeStarterFoods} from './foodCatalog';
+import {makeStarterFoods,NEW_BRANDED_FOOD_IDS} from './foodCatalog';
 import {IS_STAGING,assertStagingIsolation,DB_NAME} from './stagingConfig';
 import {buildStagingFixtures} from './stagingFixtures';
 class DaymarkDB extends Dexie {
@@ -40,6 +40,18 @@ export async function initializeCatalogAndDemo(){
     }
    }
    await db.appMeta.put({id:'starterFoods202611',value:now});
+  }
+  // A separate idempotent migration is required because starterFoods202611 is
+  // already set in existing user databases. Never overwrite user-edited foods.
+  if(!await db.appMeta.get('starterFoods20261129Branded2')){
+   const existingNames=new Set((await db.foods.toArray()).map(f=>f.name.trim().toLocaleLowerCase()));
+   const now=new Date().toISOString();
+   for(const preset of makeStarterFoods(now).filter(f=>NEW_BRANDED_FOOD_IDS.some(id=>id===f.id))){
+    if(!await db.foods.get(preset.id)&&!existingNames.has(preset.name.trim().toLocaleLowerCase())){
+     await db.foods.add(preset);existingNames.add(preset.name.trim().toLocaleLowerCase());
+    }
+   }
+   await db.appMeta.put({id:'starterFoods20261129Branded2',value:now});
   }
   for(const exercise of initialExercises)if(!await db.exercises.get(exercise.id))await db.exercises.add(exercise);
   if(!IS_STAGING)return; // Production never auto-inserts synthetic history.

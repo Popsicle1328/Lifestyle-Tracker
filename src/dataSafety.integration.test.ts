@@ -19,6 +19,17 @@ describe('Daymark staging data integrity',()=>{
   const sessions=new Set((await db.workoutSessions.toArray()).map(s=>s.id));
   expect((await db.workoutSets.toArray()).every(s=>sessions.has(s.sessionId))).toBe(true);
  });
+ it('adds the new branded foods even to existing catalog and never overwrites user edits',async()=>{
+  const id='starter-muscleblaze-yeast-rich-chocolate';
+  const original=await db.foods.get(id);
+  expect(original?.protein).toBe(26);
+  await db.foods.update(id,{protein:27.5});
+  await db.appMeta.delete('starterFoods20261129Branded2');
+  await initializeCatalogAndDemo();
+  expect((await db.foods.get(id))?.protein).toBe(27.5);
+  expect((await db.foods.get('starter-amul-blueberry-protein-shake'))?.protein).toBe(20);
+  if(original)await db.foods.put(original);
+ });
  it('backs up with consistent record counts and a test-only label',async()=>{
   const snapshot=await makeBackup();
   expect(snapshot.environment).toBe('staging');

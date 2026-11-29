@@ -385,3 +385,67 @@ html[data-theme='dark'] .nutrition-page .nutrition-stats .mini-title svg{backgro
  .anatomy-figure g[role=button]{transition:none}
 }
 html[data-theme='dark'] .anatomy-figure g[role=button]:hover{filter:brightness(1.08)}
+
+
+/* Daymark 0.8.5 — Workout: cool raspberry / orchid, no sandstone-orange. */
+.workout-page{
+ --module-accent:#963d78;
+ --module-soft:#fae9f3;
+ --workout-chart:#b85194;
+ --comparison-line:#b85194;
+ --comparison-grid:#f0dce9;
+}
+.workout-page>.page-heading{
+ background:linear-gradient(122deg,#fae5f1 0%,#f3e7f7 57%,#e7ecfd 100%);
+ border-color:#e7cfe6;
+}
+.workout-page>.page-heading h1{color:#582c55}
+.workout-page>.page-heading p{color:#71566f}
+.workout-page>.page-heading .eyebrow{color:#963d78}
+.workout-page .workout-chip{background:#f8dce9;color:#87386a}
+.workout-page .workout-mini-stat svg{color:#963d78;background:#fae5f0}
+.workout-page .action-primary{background:linear-gradient(110deg,#8f3e80,#b04b92);color:#fff;border-color:transparent}
+.workout-page .action-outline{color:#87366d;border-color:#e6cadd;background:#fff}
+.workout-page .workout-tabs button.selected{background:#963d78;color:#fff;border-color:#963d78}
+.workout-page .workout-filter-bar{border-color:#ebd8e6}
+.section-workout .nav-item.active{background:#fae7f2;color:#963d78}
+.section-workout .mobile-bottom button.selected{color:#963d78}
+.workout-page .comparison-muscles span{background:#f7e8f3;color:#7e3470}
+.workout-page .comparison-session-title{background:#faedf5}
+.workout-page .comparison-session-title strong{color:#81376e}
+.workout-page .library-add-launch{
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+ padding:14px;border:1px solid #ead0e1;border-radius:14px;
+ background:linear-gradient(125deg,#fdf4fa,#f6f0fe);margin:16px 0 12px;
+}
+.workout-page .library-add-launch .action-primary{margin:0;flex:0 0 auto}
+.workout-page .library-add-launch span{color:#795c77;font-size:11px;line-height:1.4}
+.workout-page .library-editor-container{margin:0 0 17px}
+.workout-page .library-editor-container .library-add{border:1px solid #ebd9e8;border-radius:14px;background:#fff;padding:16px 16px 18px;margin:0}
+.workout-page .library-grid{margin-top:12px}
+html[data-theme='dark'] .workout-page{
+ --module-accent:#df8fcb;
+ --module-soft:#3b2b45;
+ --workout-chart:#e6a3d8;
+ --comparison-line:#e6a3d8;
+ --comparison-grid:#4a344f;
+}
+html[data-theme='dark'] .workout-page>.page-heading{background:linear-gradient(128deg,#38283f,#3d2b48 62%,#28324d);border-color:#60466c}
+html[data-theme='dark'] .workout-page>.page-heading h1{color:#ffe7f6!important}
+html[data-theme='dark'] .workout-page>.page-heading p,html[data-theme='dark'] .workout-page>.page-heading .eyebrow{color:#f0cbe7!important}
+html[data-theme='dark'] .workout-page .workout-tabs button.selected{background:#a34e91!important;border-color:#bf77ad!important;color:#fff!important}
+html[data-theme='dark'] .workout-page .action-primary{background:#a34e91!important;color:#fff!important}
+html[data-theme='dark'] .workout-page .workout-chip{background:#4c3255!important;color:#f2bfe5!important}
+html[data-theme='dark'] .workout-page .workout-mini-stat svg{background:#4c3255!important;color:#f2bfe5!important}
+html[data-theme='dark'] .section-workout .mobile-bottom button.selected{color:#ef9dd0!important}
+html[data-theme='dark'] .section-workout .nav-item.active,html[data-theme='dark'] .section-workout .mobile-bottom button.selected{background:#4a2d50!important;color:#ef9dd0!important}
+html[data-theme='dark'] .workout-page .library-add-launch,html[data-theme='dark'] .workout-page .library-editor-container .library-add{background:#292c43!important;border-color:#594562!important}
+html[data-theme='dark'] .workout-page .library-add-launch span{color:#e7c8df!important}
+html[data-theme='dark'] .workout-page .comparison-session-title{background:#3d304e}
+html[data-theme='dark'] .workout-page .comparison-session-title strong{color:#f0c5e9!important}
+html[data-theme='dark'] .workout-page .comparison-muscles span{background:#442d50;color:#f0c5e9}
+@media(max-width:560px){
+ .workout-page .library-add-launch{padding:12px;gap:9px}
+ .workout-page .library-add-launch span{flex:1;min-width:105px}
+ .workout-page .library-editor-container .library-add{padding:12px}
+}
