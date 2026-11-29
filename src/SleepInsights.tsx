@@ -61,7 +61,7 @@ export default function SleepInsights({records,prefs,onEdit,onDelete,onAdd}:Prop
    <section className="panel sleep-monthly-panel">
     <div className="section-head"><div><div className="eyebrow">{format(monthStart,'MMMM yyyy').toUpperCase()}</div><h3>Monthly snapshot</h3><p>Adjusted sleep estimate · 8–10h ideal.</p></div><CalendarDays size={18}/></div>
     <div className="sleep-snapshot-summary"><div><strong>{ideal}</strong><span>ideal nights</span></div><div><strong>{outside}</strong><span>outside ideal</span></div><div><strong>{unrecorded}</strong><span>not recorded</span></div></div>
-    <div className="sleep-month-calendar" role="group" aria-label={`Sleep and workouts for ${format(monthStart,'MMMM yyyy')}`}>
+    <div className="sleep-month-calendar" style={{'--sleep-calendar-weeks':String(calendarSlots.length/7)} as import('react').CSSProperties} role="group" aria-label={`Sleep and workouts for ${format(monthStart,'MMMM yyyy')}`}>
      {weekDays.map((day,i)=><span key={i} role="columnheader" className="sleep-cal-weekday">{day}</span>)}
      {calendarSlots.map((date,i)=>{
       if(!date)return <span aria-hidden="true" className="sleep-cal-empty" key={'empty'+i}/>;

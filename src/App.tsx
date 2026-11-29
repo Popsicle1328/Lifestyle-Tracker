@@ -89,6 +89,12 @@ function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;m
  const durationTicks=hourTicks(durationDomain,60);
  const timingTicks=hourTicks(timingDomain,1);
  const colourStops=sleepGradientStops(durationDomain,[prefs.redLowMinutes,prefs.yellowLowMinutes,prefs.idealMinMinutes,prefs.idealMaxMinutes,prefs.yellowHighMinutes,prefs.redHighMinutes],v=>gradient(v,prefs));
+ // One shared plot scale, with its labels OUTSIDE the horizontal scroll area.
+ // Match these dimensions to the chart's top/bottom margins and XAxis height.
+ const chartHeight=226,plotTop=15,plotBottom=40;
+ const axisDomain=mode==='duration'?durationDomain:timingDomain;
+ const axisTicks=mode==='duration'?durationTicks:timingTicks;
+ const axisPixel=(tick:number)=>plotTop+(chartHeight-plotTop-plotBottom)*(1-(tick-axisDomain[0])/Math.max(1e-6,axisDomain[1]-axisDomain[0]));
  const tickFont={fill:'var(--sleep-chart-axis)',fontSize:11};
  const cursor={stroke:'var(--sleep-chart-crosshair)',strokeDasharray:'4 3',strokeWidth:1.4};
  return <div className="graph-card sleep-graph-revised">
@@ -107,15 +113,21 @@ function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;m
   </div><select aria-label="Chart range" value={days} onChange={e=>{setDays(Number(e.target.value));setEndOffset(0)}}>
    <option value="14">14 days</option><option value="30">30 days</option><option value="60">60 days</option><option value="90">90 days</option>
   </select></div>
-  <div className="chart-overflow" ref={chartScroll} tabIndex={0} role="region" aria-label={mode==='duration'?'Scroll sleep duration chart horizontally':'Scroll sleep rhythm chart horizontally'}><div className="chart-inner" style={{minWidth:Math.max(590,days*42),height:255}}>
-   <ResponsiveContainer width="100%" height="100%">
-    {mode==='duration'?<ComposedChart data={data} margin={{top:18,right:24,bottom:12,left:3}}>
+  <div className={'sleep-fixed-axis-chart '+(mode==='duration'?'sleep-axis-duration':'sleep-axis-timing')}>
+   <div className="sleep-fixed-y-axis" style={{height:chartHeight}} aria-label={mode==='duration'?'Sleep hours Y-axis':'Bedtime and wake time Y-axis'}>
+    <div className="sleep-fixed-axis-line" style={{top:plotTop,bottom:plotBottom}} aria-hidden="true"/>
+    {axisTicks.map(tick=><span className="sleep-fixed-y-tick" key={tick} style={{top:axisPixel(tick)}}>{mode==='duration'?`${Math.round(tick/60)}h`:clockCoordinate(tick)}</span>)}
+   </div>
+   <div className="chart-overflow" ref={chartScroll} tabIndex={0} role="region" aria-label={mode==='duration'?'Scroll sleep duration dates horizontally; Y-axis remains fixed':'Scroll sleep rhythm dates horizontally; Y-axis remains fixed'}>
+    <div className="chart-inner" style={{minWidth:Math.max(546,days*42),height:chartHeight}}>
+     <ResponsiveContainer width="100%" height="100%">
+    {mode==='duration'?<ComposedChart data={data} margin={{top:15,right:18,bottom:10,left:0}}>
      <defs><linearGradient id="sleep-adjusted-vertical-gradient" x1="0%" y1="100%" x2="0%" y2="0%">
       {colourStops.map((stop,i)=><stop key={i} offset={stop.offset} stopColor={stop.color}/>)}
      </linearGradient></defs>
      <CartesianGrid stroke="var(--sleep-chart-grid)" horizontal vertical strokeDasharray="3 5"/>
-     <XAxis dataKey="label" interval={0} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9}/>
-     <YAxis domain={durationDomain} allowDataOverflow ticks={durationTicks} tickFormatter={value=>`${Number(value)/60}h`} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} width={49}/>
+     <XAxis dataKey="label" interval={0} height={30} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9}/>
+     <YAxis type="number" domain={durationDomain} allowDataOverflow ticks={durationTicks} tick={false} tickLine={false} axisLine={false} width={0}/>
      <Tooltip content={<ChartTooltip prefs={prefs}/>} cursor={cursor} isAnimationActive={false}/>
      <ReferenceLine y={prefs.idealMinMinutes} stroke="var(--sleep-ideal-line)" strokeDasharray="5 5" strokeOpacity={0.7}/>
      <ReferenceLine y={prefs.idealMaxMinutes} stroke="var(--sleep-ideal-line)" strokeDasharray="5 5" strokeOpacity={0.7}/>
@@ -126,10 +138,10 @@ function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;m
        const {cx,cy,payload}=props;
        return Number.isFinite(cx)&&Number.isFinite(cy)?<circle key={`adjusted-${payload?.date??cx}`} cx={cx} cy={cy} r={4.6} fill={payload?.colour??'#8178d3'} stroke="var(--sleep-chart-dot-border)" strokeWidth={1.5}/>:<g/>;
       }} activeDot={{r:7,stroke:'var(--sleep-chart-dot-border)',strokeWidth:2}}/>
-    </ComposedChart>:<ComposedChart data={data} margin={{top:18,right:24,bottom:12,left:4}}>
+    </ComposedChart>:<ComposedChart data={data} margin={{top:15,right:18,bottom:10,left:0}}>
      <CartesianGrid stroke="var(--sleep-chart-grid)" horizontal vertical strokeDasharray="3 5"/>
-     <XAxis dataKey="label" interval={0} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9}/>
-     <YAxis domain={timingDomain} allowDataOverflow ticks={timingTicks} tickFormatter={clockCoordinate} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} width={92}/>
+     <XAxis dataKey="label" interval={0} height={30} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9}/>
+     <YAxis type="number" domain={timingDomain} allowDataOverflow ticks={timingTicks} tick={false} tickLine={false} axisLine={false} width={0}/>
      <Tooltip content={<ChartTooltip prefs={prefs}/>} cursor={cursor} isAnimationActive={false}/>
      <Area type="linear" dataKey="range" stroke="none" fill="var(--sleep-chart-range)" fillOpacity={0.25} connectNulls={false} isAnimationActive={false}/>
      <Line type="linear" dataKey="wakeHour" name="Wake-up" stroke="#e6a26b" strokeWidth={2.8} connectNulls={false} isAnimationActive={false}
@@ -137,8 +149,10 @@ function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;m
      <Line type="linear" dataKey="bedHour" name="Bedtime" stroke="#9986f0" strokeWidth={2.8} connectNulls={false} isAnimationActive={false}
       dot={{r:4,fill:'#9986f0',stroke:'var(--sleep-chart-dot-border)',strokeWidth:1.5}} activeDot={{r:7,stroke:'var(--sleep-chart-dot-border)',strokeWidth:2}}/>
     </ComposedChart>}
-   </ResponsiveContainer>
-  </div></div>
+     </ResponsiveContainer>
+    </div>
+   </div>
+  </div>
   <div className="chart-foot"><span><Info size={13}/>
     {complete.length?mode==='duration'
      ?`Visible Y-range: ${minutesLabel(Math.round(durationDomain[0]))}–${minutesLabel(Math.round(durationDomain[1]))}; one-hour margin. Lines may bridge unlogged dates, without creating records.`
@@ -230,7 +244,7 @@ function App(){
     <div className="sidebar-section-label inner">TRACKERS</div>{moduleList.map(([id,name,icon])=><button key={id} className={'nav-item '+(tab===id?'active':'')+(id==='study'?' muted':'')} onClick={()=>nav(id)}>{icon}<span>{name}</span>{id==='study'?<Lock size={13} className="lock-icon"/>:<span className="active-indicator"/>}</button>)}</nav>
    <div className="sidebar-bottom"><button className={'nav-item '+(tab==='settings'?'active':'')} onClick={()=>nav('settings')}><Settings2 size={19}/> Settings & backup</button>
     <button className="theme-control" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='light'?<Moon size={17}/>:<Sunrise size={17}/>} {theme==='light'?'Switch to dark mode':'Switch to light mode'}</button>
-    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>Daymark v0.8.2 {IS_STAGING?'TEST':'LIVE'} - Sleep / Workout / Nutrition</small>
+    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>Daymark v0.8.3 {IS_STAGING?'TEST':'LIVE'} - Sleep / Workout / Nutrition</small>
    </div></aside>
   <main className="main"><header className="topbar"><button aria-label="Toggle navigation" className="hamburger" onClick={()=>setShowMobileMenu(v=>!v)}><Menu size={22}/></button>
    <div className="breadcrumbs">DAYMARK <span>/</span> {displayTitle.toUpperCase()}</div><div className="header-right"><button className="header-theme" aria-label="Toggle dark mode" title="Change theme" onClick={()=>setTheme(t=>t==='light'?'dark':'light')}>{theme==='light'?<Moon size={18}/>:<Sunrise size={18}/>}</button><Pill tone="green"><span className="tiny-dot"/> Local-first</Pill><div className="avatar">D</div></div></header>
