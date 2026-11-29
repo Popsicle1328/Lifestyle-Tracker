@@ -1,0 +1,358 @@
+/* Daymark 0.8.2 — section palettes, compact sleep journal, recovery, fixed mobile nav.
+   Existing Sleep hero's lavender visual language is deliberately retained. */
+.app-shell,.main,.content{min-width:0}
+.content>*,.sleep-page,.sleep-insights-grid,.sleep-chart-stack{min-width:0;max-width:100%}
+
+/* Home: contained overview dashboard with distinctive sea-glass / blue palette. */
+.overview-dashboard-shell{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:13px;padding:24px;border:1px solid #cbdfe9;border-radius:23px;background:linear-gradient(128deg,#e5f4f8 0%,#e6effe 64%,#d9eef0 100%);box-shadow:0 12px 34px rgba(44,108,139,.07)}
+.overview-dashboard-shell:before,.overview-dashboard-shell:after{content:"";position:absolute;border:1px solid rgba(86,159,180,.19);border-radius:50%;width:280px;height:280px;right:-113px;top:-195px;z-index:-1;pointer-events:none}
+.overview-dashboard-shell:after{width:178px;height:178px;right:-62px;top:-120px;background:rgba(255,255,255,.16)}
+.overview-dashboard-shell .overview-heading{padding:0 2px 1px;align-items:center;position:relative;z-index:1}
+.overview-dashboard-shell .overview-heading h1{color:#1c516c}
+.overview-dashboard-shell .overview-heading time{color:#537d92}
+.overview-dashboard-shell .overview-card-grid{position:relative;z-index:1}
+.overview-dashboard-shell .overview-metric{background:rgba(255,255,255,.94);border-color:#d3e3eb;box-shadow:0 6px 20px rgba(46,100,134,.055)}
+.overview-dashboard-shell .overview-metric:hover{border-color:#a8c9d9}
+
+/* Workout: warm sandstone/coral. Nutrition: botanical mint/teal. */
+.workout-page{--module-accent:#b85d53;--module-soft:#fff0e9;--workout-chart:#c17b72}
+.nutrition-page{--module-accent:#1c806e;--module-soft:#e6f7ef;--nutrition-protein:#29a58a;--nutrition-water:#5e9db4}
+.workout-page>.page-heading,.nutrition-page>.page-heading{position:relative;overflow:hidden;isolation:isolate;min-width:0;padding:25px 27px;margin-bottom:22px;border-radius:21px;box-shadow:0 10px 30px rgba(45,70,70,.04)}
+.workout-page>.page-heading{background:linear-gradient(120deg,#fff0e4 0%,#fce4de 60%,#fae8ed);border:1px solid #f2d8cf}
+.nutrition-page>.page-heading{background:linear-gradient(120deg,#e3f5e9 0%,#e5f6f2 60%,#eff8dd);border:1px solid #cdeadd}
+.workout-page>.page-heading:after,.nutrition-page>.page-heading:after{content:"";position:absolute;right:-45px;top:-100px;width:220px;height:220px;border-radius:50%;border:31px solid rgba(255,255,255,.23);z-index:-1;pointer-events:none}
+.workout-page>.page-heading h1{color:#713e3f}
+.workout-page>.page-heading p{color:#90686a}
+.workout-page>.page-heading .eyebrow{color:#a55851}
+.nutrition-page>.page-heading h1{color:#1d655e}
+.nutrition-page>.page-heading p{color:#577e75}
+.nutrition-page>.page-heading .eyebrow{color:#257f69}
+.section-overview .mobile-bottom button.selected{color:#286f92}
+.section-workout .mobile-bottom button.selected{color:#b85d53}
+.section-nutrition .mobile-bottom button.selected{color:#218c75}
+.section-sleep .mobile-bottom button.selected{color:#715fe1}
+
+/* Sleep: calm compact layout; the original moon artwork and lavender colours stay. */
+.sleep-page{--sleep-ui-ink:#31304d;--sleep-ui-sub:#7e829a;--sleep-ui-line:#e8e5f1;--sleep-ui-surface:#fff;--sleep-ui-soft:#f8f5ff;--sleep-ui-lav:#755bcc;--sleep-ui-red:#d95f6d;--sleep-ui-yellow:#d5a24c;--sleep-ui-green:#229d83}
+.sleep-journal-hero{min-height:218px;margin:0 0 18px}
+.sleep-journal-hero .hero-copy{padding:27px 31px}
+.sleep-journal-hero .hero-copy h2{font-size:clamp(29px,3.2vw,36px)}
+.sleep-journal-hero .hero-copy p{margin:11px 0 17px}
+.sleep-page .stat-grid{margin:0 0 20px}
+.sleep-page .stat{min-width:0}
+.sleep-page .stat-label,.sleep-page .stat-sub{line-height:1.4}
+.sleep-page .sleep-chart-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+.sleep-page .sleep-graph-revised{width:100%;max-width:100%;min-width:0;padding:19px;overflow:hidden}
+.sleep-page .sleep-graph-revised .section-head{min-width:0;flex-wrap:wrap;gap:9px}
+.sleep-page .sleep-graph-revised .section-head>div:first-child{min-width:0;flex:1 1 170px}
+.sleep-page .sleep-graph-revised .section-head h3{font-size:17px}
+.sleep-page .sleep-graph-revised .section-head p{font-size:10.5px;max-width:540px}
+.sleep-page .sleep-graph-revised .chart-range{margin-left:auto}
+.sleep-page .sleep-graph-revised .graph-options{margin:12px 0 10px;flex-wrap:wrap;gap:10px}
+.sleep-page .sleep-graph-revised .legend{gap:12px;flex-wrap:wrap}
+.sleep-page .sleep-graph-revised .chart-overflow{max-width:100%;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#b5acd5 transparent;border-radius:10px}
+.sleep-page .sleep-graph-revised .chart-inner{min-height:255px!important;height:255px}
+.sleep-page .sleep-graph-revised .chart-foot{margin-top:8px;line-height:1.45}
+.sleep-page .sleep-graph-revised .scale{margin-top:12px}
+
+/* Recovery and snapshot have a shared, compact card language. */
+.sleep-insights-grid{gap:14px;margin-top:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sleep-insights-grid>.panel,.sleep-history-panel{min-width:0;border-color:var(--sleep-ui-line);background:var(--sleep-ui-surface);padding:19px;border-radius:18px}
+.sleep-insights-grid .section-head h3,.sleep-history-head h3{font-size:18px;letter-spacing:-.3px;color:var(--sleep-ui-ink)}
+.sleep-insights-grid .section-head p{font-size:10.5px;color:var(--sleep-ui-sub)}
+.sleep-insights-grid .eyebrow,.sleep-history-head .eyebrow{color:var(--sleep-ui-lav);font-size:9px}
+.sleep-fluctuations-scroll{overflow-y:auto;max-height:350px;min-height:100px;margin-top:9px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b5acd5 transparent;padding-right:5px}
+.sleep-fluctuation-row{display:flex;gap:9px;min-height:70px;padding:11px 0;border-bottom:1px solid var(--sleep-ui-line);align-items:flex-start}
+.sleep-fluctuation-icon{display:grid;place-items:center;flex:0 0 29px;height:29px;border-radius:10px;background:#f1eaff;color:#7a65c7}
+.sleep-fluctuation-icon.timing{background:#fff1df;color:#b9794c}
+.sleep-fluctuation-row>div{min-width:0;flex:1}
+.sleep-fluctuation-row strong,.sleep-fluctuation-row small{display:block}
+.sleep-fluctuation-row strong{font-size:11.5px;color:var(--sleep-ui-ink);line-height:1.35}
+.sleep-fluctuation-row small{font-size:10.5px;color:var(--sleep-ui-sub);line-height:1.5;margin-top:5px}
+.sleep-no-fluctuations{display:flex;align-items:center;justify-content:center;min-height:100px;text-align:center;color:var(--sleep-ui-sub);font-size:12px}
+.sleep-recovery-summary{margin-top:13px;padding:12px 14px;border:1px solid #e9e3f4;border-radius:13px;background:linear-gradient(140deg,#f7f3ff,#fcf9ff)}
+.sleep-recovery-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#705fb0}
+.sleep-recovery-top>span{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.8px;font-weight:800}
+.sleep-recovery-top strong{font:800 20px Outfit,system-ui;color:#6a568f}
+.sleep-recovery-summary p{margin-top:6px;font-size:11px;color:#635c78;line-height:1.55}
+.sleep-recovery-summary p b{color:#a34f58}
+.sleep-recovery-summary small{display:block;margin-top:7px;font-size:10px;color:#8d819b}
+.sleep-recovery-summary .sleep-recovery-alert{padding:8px 10px;border-left:3px solid #cc8c61;background:#fff7eb;border-radius:6px;color:#8d5746}
+
+/* Monthly snapshot: sleep colour marker + independent workout icon. */
+.sleep-snapshot-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:14px 0 15px}
+.sleep-snapshot-summary>div{min-width:0;text-align:center;border-radius:12px;background:var(--sleep-ui-soft);padding:10px 5px;display:grid;gap:4px}
+.sleep-snapshot-summary strong{font:800 23px Outfit,system-ui;color:var(--sleep-ui-ink);line-height:1}
+.sleep-snapshot-summary span{font-size:9.5px;color:var(--sleep-ui-sub)}
+.sleep-month-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;width:100%}
+.sleep-cal-weekday{font-size:10px;color:var(--sleep-ui-sub);font-weight:800;text-align:center;padding:4px 0 7px}
+.sleep-cal-date{border:1px solid var(--sleep-ui-line);border-radius:10px;min-width:0;min-height:50px;background:var(--sleep-ui-surface);color:var(--sleep-ui-ink);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:5px 2px 4px;font-size:11px;font-weight:750;position:relative;cursor:pointer}
+.sleep-cal-date.tone-red{background:#fff2f2;border-color:#f4d5da}
+.sleep-cal-date.tone-yellow{background:#fff9e9;border-color:#f3e7c2}
+.sleep-cal-date.tone-green{background:#eaf8f3;border-color:#cde8df}
+.sleep-cal-date.is-today{outline:1px dashed #8073b7;outline-offset:2px}
+.sleep-cal-date.is-selected{outline:2px solid #846ad4;outline-offset:1px}
+.sleep-cal-date.is-future{opacity:.42}
+.sleep-cal-date:focus-visible{outline:3px solid #866dd6;outline-offset:2px}
+.sleep-cal-marker{width:19px;height:4px;border-radius:5px;background:#d9d9e4;flex-shrink:0}
+.sleep-cal-marker.tone-red,.sleep-calendar-legend .legend-red{background:#dc6371}
+.sleep-cal-marker.tone-yellow,.sleep-calendar-legend .legend-yellow{background:#d7a34c}
+.sleep-cal-marker.tone-green,.sleep-calendar-legend .legend-green{background:#279c7d}
+.sleep-cal-date .sleep-cal-workout{position:absolute;bottom:3px;right:3px;color:#826bd2;background:rgba(255,255,255,.75);border-radius:3px;padding:1px}
+.sleep-calendar-legend{display:flex;flex-wrap:wrap;column-gap:10px;row-gap:6px;margin-top:13px}
+.sleep-calendar-legend>span{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;color:var(--sleep-ui-sub)}
+.sleep-calendar-legend i{display:block;width:11px;height:5px;border-radius:4px}
+.sleep-calendar-legend svg{color:#856bce}
+.sleep-calendar-selected{display:flex;gap:5px;flex-direction:column;margin-top:12px;padding:11px;background:var(--sleep-ui-soft);border-radius:10px;color:var(--sleep-ui-ink);font-size:11px}
+.sleep-calendar-selected span{font-size:10px;color:var(--sleep-ui-sub)}
+
+/* Sleep history: month filter, seven-row viewport and weekday bubbles. */
+.sleep-history-panel{margin-top:16px}
+.sleep-history-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.sleep-history-head>div:first-child{min-width:0}
+.sleep-history-head h3{margin-top:5px}
+.sleep-history-head p{font-size:10.5px;color:var(--sleep-ui-sub);margin-top:4px}
+.sleep-history-tools{display:flex;align-items:center;gap:8px}
+.sleep-history-tools select,.sleep-history-add{font:700 11px 'DM Sans',system-ui;background:var(--sleep-ui-surface);border:1px solid var(--sleep-ui-line);color:var(--sleep-ui-ink);padding:9px 10px;border-radius:10px;min-height:35px}
+.sleep-history-add{display:inline-flex;align-items:center;gap:4px;color:var(--sleep-ui-lav);cursor:pointer}
+.sleep-history-backfill{margin:12px 0 -2px;font-size:10px;color:var(--sleep-ui-sub)}
+.sleep-history-scroll{max-height:735px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#b7acd6 transparent;overscroll-behavior:contain;margin-top:10px;padding-right:4px}
+.sleep-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;padding:13px 2px;min-height:102px;border-bottom:1px solid var(--sleep-ui-line)}
+.sleep-history-row:last-child{border-bottom:none}
+.sleep-history-date{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sleep-history-date>div{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.sleep-history-date strong{font-size:12px;color:var(--sleep-ui-ink);font-weight:800}
+.sleep-weekday-bubble,.sleep-demo-bubble{display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;background:#f0ebfd;color:#6752ad;border-radius:999px;font-size:9px;font-weight:800;min-width:32px}
+.sleep-demo-bubble{background:#f7e9f9;color:#9b70b0}
+.sleep-log-status{font-size:9px;font-weight:800;border-radius:8px;padding:5px 7px;background:#f0f0f4;color:#8b8b99;white-space:nowrap}
+.sleep-log-status.tone-red{color:#bc485b;background:#ffe9eb}
+.sleep-log-status.tone-yellow{color:#996a21;background:#fff1d1}
+.sleep-log-status.tone-green{color:#157c61;background:#def8ee}
+.sleep-history-details{grid-column:1;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 8px;align-self:center}
+.sleep-history-details>span{min-width:0;display:flex;flex-direction:column;gap:3px;color:var(--sleep-ui-ink);font-weight:700;font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sleep-history-details small{font-weight:600;font-size:9px;color:var(--sleep-ui-sub)}
+.sleep-history-details .sleep-history-est{color:#6b56bf}
+.sleep-history-actions{display:flex;align-items:center;gap:5px;grid-column:2}
+.sleep-history-actions button{border:1px solid var(--sleep-ui-line);border-radius:9px;background:var(--sleep-ui-surface);color:var(--sleep-ui-lav);min-height:32px;min-width:32px;padding:5px 7px;font-size:10px;font-weight:750;display:grid;place-items:center}
+.sleep-history-actions button:last-child{color:#b96773}
+.sleep-history-actions button:focus-visible,.sleep-history-add:focus-visible{outline:2px solid #8b78d6;outline-offset:2px}
+.sleep-history-empty{font-size:12px;text-align:center;color:var(--sleep-ui-sub);padding:30px 10px}
+
+/* Permanent bottom nav: always above horizontally scrolling graphs and cards. */
+@media(max-width:880px){
+ .app-shell>.mobile-bottom{display:flex!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;max-width:100vw!important;height:calc(65px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;z-index:10000!important;box-shadow:0 -7px 30px rgba(35,39,68,.13);padding:5px 4px env(safe-area-inset-bottom,0px);align-items:stretch;justify-content:space-around;transform:none!important;isolation:isolate}
+ .app-shell>.mobile-bottom button{flex:1;min-width:0;max-width:120px;touch-action:manipulation;font-size:11px}
+ .app-shell>.main{min-width:0;padding-bottom:calc(75px + env(safe-area-inset-bottom,0px))}
+ .app-shell>.main .content{min-width:0;max-width:100%;overflow-x:clip}
+ .overview-dashboard-shell{padding:16px;border-radius:19px}
+ .sleep-insights-grid{grid-template-columns:minmax(0,1fr)}
+ .sleep-page .sleep-graph-revised{padding:14px}
+ .sleep-page .sleep-graph-revised .chart-range{margin-left:0}
+ .sleep-page .sleep-graph-revised .chart-inner{height:244px!important;min-height:244px!important}
+ .sleep-journal-hero .hero-copy{padding:24px 19px}
+ .sleep-page .stat-grid{gap:9px}
+ .sleep-page .stat{padding:13px 12px;min-height:122px}
+ .sleep-page .stat-value{font-size:24px;margin:9px 0 5px}
+ .sleep-page .stat-label{font-size:10px}
+ .workout-page>.page-heading,.nutrition-page>.page-heading{padding:20px 17px}
+}
+@media(max-width:480px){
+ .overview-dashboard-shell{padding:13px 11px}
+ .overview-dashboard-shell .overview-metric{padding:13px 11px}
+ .sleep-insights-grid>.panel,.sleep-history-panel{padding:14px}
+ .sleep-month-calendar{gap:4px}
+ .sleep-cal-date{min-height:47px;border-radius:8px;font-size:10px;padding-top:5px}
+ .sleep-calendar-legend{column-gap:8px}
+ .sleep-history-row{gap:9px 5px;min-height:112px;padding:12px 0}
+ .sleep-history-details{gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .sleep-history-details>span{font-size:10px}
+ .sleep-history-details small{font-size:8px}
+ .sleep-history-actions{gap:3px}
+ .sleep-history-actions button{min-width:29px;min-height:30px;padding:4px}
+ .sleep-history-scroll{max-height:790px}
+ .sleep-journal-hero .hero-copy h2{font-size:30px}
+}
+@media(max-width:360px){.sleep-history-details{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}.sleep-history-row{min-height:136px}.sleep-history-scroll{max-height:952px}.sleep-history-tools{width:100%}.sleep-history-tools select{flex:1}}
+
+/* Dark themes, independent palettes, legible tones, and selective overrides. */
+html[data-theme='dark'] .overview-dashboard-shell{background:linear-gradient(128deg,#1e3e55,#253c5b 64%,#1b4b55);border-color:#3f627b;box-shadow:none}
+html[data-theme='dark'] .overview-dashboard-shell .overview-heading h1{color:#edf8ff!important}
+html[data-theme='dark'] .overview-dashboard-shell .overview-heading time{color:#b3dae7}
+html[data-theme='dark'] .overview-dashboard-shell .overview-metric{border-color:#405675!important;background:#1a2c43!important}
+html[data-theme='dark'] .workout-page{--module-accent:#b96a5e;--module-soft:#4c3036;--workout-chart:#f3a99b}
+html[data-theme='dark'] .nutrition-page{--module-accent:#267c70;--module-soft:#254744;--nutrition-protein:#7cdec6;--nutrition-water:#88c9dc}
+html[data-theme='dark'] .workout-page>.page-heading{background:linear-gradient(125deg,#49333b,#4b3b42 65%,#593c43);border-color:#755058}
+html[data-theme='dark'] .nutrition-page>.page-heading{background:linear-gradient(125deg,#213d38,#274b47 65%,#344b3d);border-color:#3b6158}
+html[data-theme='dark'] .workout-page>.page-heading h1{color:#ffe1d8!important}
+html[data-theme='dark'] .workout-page>.page-heading p,.workout-page>.page-heading .eyebrow{color:#fad0c4!important}
+html[data-theme='dark'] .nutrition-page>.page-heading h1{color:#d7ffea!important}
+html[data-theme='dark'] .nutrition-page>.page-heading p,html[data-theme='dark'] .nutrition-page>.page-heading .eyebrow{color:#b9e1cc!important}
+html[data-theme='dark'] .workout-page .workout-tabs button.selected{background:#b96a5e!important;border-color:#b96a5e!important;color:#fff!important}
+html[data-theme='dark'] .nutrition-page .action-primary{background:#267c70!important;color:#fff!important}
+html[data-theme='dark'] .workout-page .action-primary{background:#b96a5e!important;color:#fff!important}
+html[data-theme='dark'] .workout-page .workout-chip{background:#5a3e42!important;color:#ffd1c5!important}
+html[data-theme='dark'] .nutrition-page .workout-chip{background:#28504a!important;color:#c4f7e4!important}
+html[data-theme='dark'] .section-overview .mobile-bottom button.selected{color:#8eccec!important}
+html[data-theme='dark'] .section-workout .mobile-bottom button.selected{color:#ffb4a4!important}
+html[data-theme='dark'] .section-nutrition .mobile-bottom button.selected{color:#8de6c5!important}
+html[data-theme='dark'] .sleep-page{--sleep-ui-ink:#f4f0ff;--sleep-ui-sub:#b8b4cf;--sleep-ui-line:#384258;--sleep-ui-surface:#1a2639;--sleep-ui-soft:#2b2b4a;--sleep-ui-lav:#c8b4ff;--sleep-ui-red:#ff8796;--sleep-ui-yellow:#f6c67d;--sleep-ui-green:#79dec0}
+html[data-theme='dark'] .sleep-insights-grid>.panel,html[data-theme='dark'] .sleep-history-panel{background:var(--sleep-ui-surface)!important;border-color:var(--sleep-ui-line)!important}
+html[data-theme='dark'] .sleep-insights-grid .section-head h3,html[data-theme='dark'] .sleep-history-head h3{color:var(--sleep-ui-ink)!important}
+html[data-theme='dark'] .sleep-fluctuation-icon{background:#3b355b;color:#d0bdff}
+html[data-theme='dark'] .sleep-fluctuation-icon.timing{background:#4b403a;color:#f5c99b}
+html[data-theme='dark'] .sleep-recovery-summary{background:linear-gradient(125deg,#2b2b4d,#2b3046);border-color:#4e456b}
+html[data-theme='dark'] .sleep-recovery-top,html[data-theme='dark'] .sleep-recovery-top strong{color:#d7c8ff}
+html[data-theme='dark'] .sleep-recovery-summary p{color:#d4cde4}
+html[data-theme='dark'] .sleep-recovery-summary p b{color:#ffc0c6}
+html[data-theme='dark'] .sleep-recovery-summary small{color:#b6b0d2}
+html[data-theme='dark'] .sleep-recovery-summary .sleep-recovery-alert{background:#4c393e;border-left-color:#e4a96a;color:#ffe0c3}
+html[data-theme='dark'] .sleep-snapshot-summary>div{background:#2a314a}
+html[data-theme='dark'] .sleep-cal-date{background:#243047;border-color:#3c4560;color:#e8eef8}
+html[data-theme='dark'] .sleep-cal-date.tone-red{background:#492e3b;border-color:#754052}
+html[data-theme='dark'] .sleep-cal-date.tone-yellow{background:#493f32;border-color:#776044}
+html[data-theme='dark'] .sleep-cal-date.tone-green{background:#24483e;border-color:#386e5b}
+html[data-theme='dark'] .sleep-cal-date .sleep-cal-workout{color:#decaff;background:#34405d}
+html[data-theme='dark'] .sleep-log-status.tone-red{background:#523140;color:#ffb8c1}
+html[data-theme='dark'] .sleep-log-status.tone-yellow{background:#52432d;color:#ffda97}
+html[data-theme='dark'] .sleep-log-status.tone-green{background:#245044;color:#b2f4d7}
+html[data-theme='dark'] .sleep-weekday-bubble{background:#3b315a;color:#e4d6ff}
+html[data-theme='dark'] .sleep-demo-bubble{background:#513757;color:#f4c0eb}
+html[data-theme='dark'] .sleep-history-details .sleep-history-est{color:#d6c5ff}
+html[data-theme='dark'] .sleep-history-tools select,html[data-theme='dark'] .sleep-history-add,html[data-theme='dark'] .sleep-history-actions button{background:#25344c;color:#d9c9ff;border-color:#48516b}
+html[data-theme='dark'] .sleep-history-actions button:last-child{color:#f5a9b4}
+@media(prefers-reduced-motion:reduce){.sleep-cal-date,.overview-dashboard-shell .overview-metric{transition:none}}
+
+/* A modal must stay above the permanent navigation when open. */
+.modal-screen{z-index:11000!important}
+.toast{z-index:12000!important}
+/* Sleep hero buttons must remain readable over the dark lavender artwork. */
+html[data-theme='dark'] .sleep-journal-hero .btn.primary{background:#785ce0!important;border-color:#785ce0!important;color:#fff!important;box-shadow:0 7px 18px rgba(32,19,78,.2)}
+html[data-theme='dark'] .sleep-journal-hero .btn.soft{background:#3b3153!important;border-color:#6a568a!important;color:#f2eaff!important}
+html[data-theme='dark'] .section-sleep .mobile-bottom{background:#151f30!important;border-top:1px solid #3c4761!important}
+/* Section identity carries into the navigation without changing shared spacing. */
+.section-overview .nav-item.active{background:#e4f3f8;color:#286f92}
+.section-workout .nav-item.active{background:#fff0e9;color:#b85d53}
+.section-nutrition .nav-item.active{background:#e6f7ef;color:#218c75}
+html[data-theme='dark'] .section-overview .nav-item.active,html[data-theme='dark'] .section-overview .mobile-bottom button.selected{background:#25435d!important;color:#8eccec!important}
+html[data-theme='dark'] .section-workout .nav-item.active,html[data-theme='dark'] .section-workout .mobile-bottom button.selected{background:#4d353d!important;color:#ffb4a4!important}
+html[data-theme='dark'] .section-nutrition .nav-item.active,html[data-theme='dark'] .section-nutrition .mobile-bottom button.selected{background:#27433d!important;color:#8de6c5!important}
+
+
+/* Daymark 0.8.3 — one consistent hero + four metrics layout for all three trackers. */
+.sleep-page>.sleep-journal-hero,
+.workout-page>.page-heading,
+.nutrition-page>.page-heading{
+ width:100%;min-width:0;min-height:264px;box-sizing:border-box;
+ border-radius:19px;margin:0 0 18px;
+}
+.workout-page>.page-heading,.nutrition-page>.page-heading{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+ gap:11px;padding:27px 30px;
+}
+.workout-page>.page-heading h1,.nutrition-page>.page-heading h1{
+ font-size:clamp(29px,3.2vw,36px);line-height:1.14;letter-spacing:-.7px;margin:5px 0 8px;
+}
+.workout-page>.page-heading p,.nutrition-page>.page-heading p{
+ font-size:11.5px;line-height:1.48;max-width:36ch;
+}
+.workout-page>.page-heading .workout-chip,.nutrition-page>.page-heading .workout-chip{
+ align-self:flex-start;font-size:10px;line-height:1.3;min-height:30px;
+ padding:7px 11px;border-radius:11px;
+}
+.sleep-page .stat-grid,.workout-page .workout-top-stats,.nutrition-page .nutrition-stats{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;
+ margin:0 0 20px;width:100%;min-width:0;
+}
+.sleep-page .stat,.workout-page .workout-mini-stat,.nutrition-page .nutrition-stats>.panel{
+ min-width:0;min-height:145px;border-radius:17px;padding:16px;
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+ gap:7px;box-sizing:border-box;
+}
+.workout-page .workout-mini-stat svg{
+ display:block;width:33px;height:33px;flex:0 0 33px;padding:7px;
+ border-radius:10px;color:#b85d53;background:#fae5df;
+}
+.workout-page .workout-mini-stat strong{margin:4px 0 0;font-size:26px;line-height:1.05}
+.workout-page .workout-mini-stat span{font-size:10px;line-height:1.4}
+.nutrition-page .nutrition-stats>.panel{gap:6px}
+.nutrition-page .nutrition-stats .mini-title{display:flex;align-items:center;gap:8px;min-height:33px;font-size:10.5px;line-height:1.3}
+.nutrition-page .nutrition-stats .mini-title svg{width:33px;height:33px;flex:0 0 33px;padding:7px;border-radius:10px;background:#e1f4ea;color:#218d75}
+.nutrition-page .nutrition-stats strong{margin:3px 0 1px;font-size:25px;line-height:1.15;overflow-wrap:anywhere}
+.nutrition-page .nutrition-stats strong small{font-size:10.5px}
+.nutrition-page .nutrition-stats p{margin:2px 0 0;line-height:1.4}
+.nutrition-page>.nutrition-date{margin-bottom:16px}
+
+/* Sleep charts: eliminate the 170px flex-basis that made the title area look empty. */
+.sleep-page .sleep-graph-revised .section-head{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+ gap:10px;margin:0;padding:0;min-height:0;
+}
+.sleep-page .sleep-graph-revised .section-head>div:first-child{
+ flex:0 1 auto!important;min-height:0;max-width:100%;width:100%;
+}
+.sleep-page .sleep-graph-revised .section-head h3{margin:5px 0}
+.sleep-page .sleep-graph-revised .section-head p{margin:0;line-height:1.5}
+.sleep-page .sleep-graph-revised .chart-range{
+ margin:0!important;align-self:flex-start;max-width:100%;
+}
+.sleep-page .sleep-graph-revised .graph-options{margin:10px 0 9px;gap:8px}
+.sleep-page .sleep-graph-revised .chart-foot{margin-top:9px}
+
+/* Fixed Y-axis labels; only the right-hand plot coordinates scroll. */
+.sleep-fixed-axis-chart{display:flex;align-items:stretch;max-width:100%;width:100%;min-width:0;overflow:hidden;
+ border-radius:12px;background:var(--sleep-ui-surface,#fff)}
+.sleep-fixed-y-axis{position:relative;flex:0 0 46px;width:46px;min-width:46px;
+ background:var(--sleep-ui-surface,#fff);color:var(--sleep-chart-axis);
+ z-index:2;user-select:none}
+.sleep-axis-timing .sleep-fixed-y-axis{flex-basis:76px;width:76px;min-width:76px}
+.sleep-fixed-axis-line{position:absolute;right:0;border-right:1px solid var(--sleep-chart-axis-line);pointer-events:none}
+.sleep-fixed-y-tick{position:absolute;right:7px;max-width:calc(100% - 8px);transform:translateY(-50%);
+ font:650 10px 'DM Sans',system-ui,sans-serif;line-height:1.25;text-align:right;
+ color:var(--sleep-chart-axis);white-space:nowrap;pointer-events:none}
+.sleep-fixed-axis-chart .chart-overflow{
+ flex:1 1 0;width:0!important;max-width:none!important;min-width:0!important;
+ overflow-x:auto;overflow-y:hidden;border-radius:0 11px 11px 0;
+ overscroll-behavior-inline:contain;scrollbar-width:thin;
+ scrollbar-color:#b5acd5 transparent;
+}
+.sleep-page .sleep-graph-revised .sleep-fixed-axis-chart .chart-inner{height:226px!important;min-height:226px!important}
+html[data-theme='dark'] .sleep-fixed-axis-chart,
+html[data-theme='dark'] .sleep-fixed-y-axis{background:#1a2639;color:var(--sleep-chart-axis)}
+
+/* Large, readable sleep + workout calendar: 80 percent of the mobile viewport. */
+@media(max-width:880px){
+ .sleep-page>.sleep-journal-hero,.workout-page>.page-heading,.nutrition-page>.page-heading{
+  min-height:243px;margin-bottom:14px;
+ }
+ .workout-page>.page-heading,.nutrition-page>.page-heading{padding:24px 19px}
+ .sleep-page .stat-grid,.workout-page .workout-top-stats,.nutrition-page .nutrition-stats{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:18px;
+ }
+ .sleep-page .stat,.workout-page .workout-mini-stat,.nutrition-page .nutrition-stats>.panel{
+  min-height:130px;padding:13px 12px;gap:6px;
+ }
+ .workout-page .workout-mini-stat strong{font-size:24px}
+ .nutrition-page .nutrition-stats strong{font-size:22px}
+ .nutrition-page .nutrition-stats strong small{font-size:10px}
+ .sleep-month-calendar{
+  height:76vh;height:76dvh;min-height:0;
+  grid-template-rows:24px repeat(var(--sleep-calendar-weeks,5),minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);align-items:stretch;gap:5px;
+ }
+ .sleep-month-calendar .sleep-cal-weekday{padding:2px 0 0;align-self:center}
+ .sleep-month-calendar .sleep-cal-date{
+  height:100%;min-height:0;justify-content:center;gap:9px;
+  padding:6px 2px;border-radius:11px;font-size:13px;
+ }
+ .sleep-month-calendar .sleep-cal-marker{width:23px;height:5px}
+ .sleep-month-calendar .sleep-cal-workout{width:14px;height:14px;bottom:6px;right:4px}
+}
+@media(max-width:400px){
+ .workout-page>.page-heading h1,.nutrition-page>.page-heading h1{font-size:29px}
+ .sleep-axis-timing .sleep-fixed-y-axis{flex-basis:72px;width:72px;min-width:72px}
+ .sleep-fixed-y-tick{font-size:9.5px;right:5px}
+ .sleep-page .sleep-graph-revised .graph-options{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.sleep-fixed-axis-chart .chart-overflow{scroll-behavior:auto}}
+html[data-theme='dark'] .workout-page .workout-mini-stat svg{background:#503940;color:#ffc4b6}
+html[data-theme='dark'] .nutrition-page .nutrition-stats .mini-title svg{background:#284942;color:#9ae8c4}
