@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {format,parseISO,subDays} from 'date-fns';
 import {useLiveQuery} from 'dexie-react-hooks';
-import {CartesianGrid,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
+import {CartesianGrid,Line,LineChart,ReferenceLine,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
 import {CalendarDays,Droplets,Dumbbell,Flame,Moon,Target,Utensils} from 'lucide-react';
 import {db,getNutritionPrefs} from './db';
 import {foodTotals} from './nutritionLogic';
@@ -11,6 +11,8 @@ import {averageRecorded} from './recordedAverages';
 import {sessionsWithRecordedActivity} from './workoutMetrics';
 import {totalSessionKcal} from './workoutLogic';
 import {percentOf,resolveTargets,sleepBar} from './targetLogic';
+import WorkoutMuscleCalendar from './WorkoutMuscleCalendar';
+import {trendScale} from './trendScale';
 
 type Props={sleep:EnrichedSleep[];sleepPrefs:Preferences;onOpen:(tab:'sleep'|'nutrition'|'workout')=>void};
 type Tab=Props['onOpen'] extends (tab:infer T)=>void?T:never;
@@ -39,13 +41,16 @@ function ProgressBar({value,target,mode='linear'}:{value:number|null;target:numb
  </div>;
 }
 
-function TrendPanel({title,unit,data,secondaryLabel}:{title:string;unit:string;data:DataRow[];secondaryLabel?:string}){
+const axisLabel=(n:number,unit:string)=>unit==='h'?`${Number(n.toFixed(1))}h`:unit==='L'?`${Number(n.toFixed(1))}`:n>=1000?`${Number((n/1000).toFixed(1))}k`:Number(n.toFixed(1)).toLocaleString('en-IN');
+const targetLabel=(n:number,unit:string)=>`${unit==='L'?n.toFixed(2):Number(n.toFixed(unit==='h'?1:0)).toLocaleString('en-IN')} ${unit}`;
+
+function TrendPanel({title,unit,data,secondaryLabel,target,upperTarget}:{title:string;unit:string;data:DataRow[];secondaryLabel?:string;target:number;upperTarget?:number}){
  const [month,setMonth]=useState('recent');
  const scrollRef=useRef<HTMLDivElement>(null);
  const months=useMemo(()=>[...new Set(data.map(d=>d.date.slice(0,7)))].sort().reverse(),[data]);
  const series=useMemo(()=>month==='recent'?data.slice(-30):data.filter(r=>r.date.startsWith(month)),[data,month]);
  useEffect(()=>{const el=scrollRef.current;if(el)el.scrollLeft=el.scrollWidth-el.clientWidth;},[month,series.length]);
- const yMax=unit==='h'?Math.max(12,...series.flatMap(s=>[s.value,s.adjusted??0]).map(n=>Math.ceil(n+1))):'auto';
+ const scale=trendScale(series.flatMap(s=>[s.value,...(s.adjusted===undefined?[]:[s.adjusted])]),Math.max(target,upperTarget??0),unit);
  return <section className="overview-trend-card" data-trend={title.toLowerCase().replace(/\W+/g,'-')} aria-label={title+' trend'}>
   <div className="trend-card-head"><div><h3>{title}</h3><span>{series.length} logged {title==='Sleep'?'nights':'days'}</span></div>
    <select aria-label={title+' month'} value={month} onChange={e=>setMonth(e.target.value)}>
@@ -54,23 +59,30 @@ function TrendPanel({title,unit,data,secondaryLabel}:{title:string;unit:string;d
    </select>
   </div>
   {series.length===0?<div className="trend-empty">No recorded data in this period yet</div>:<>
-   <div className="trend-scroll" ref={scrollRef} tabIndex={0} aria-label={title+' trend, scroll horizontally for earlier entries'}>
-    <div className="trend-plot" style={{width:Math.max(100,series.length/7*100)+'%'}}>
-     <ResponsiveContainer width="100%" height={222}>
-      <LineChart data={series} margin={{top:9,right:16,bottom:0,left:0}}>
-       <CartesianGrid stroke="var(--overview-grid)" strokeDasharray="3 5" vertical horizontal/>
-       <XAxis dataKey="date" tickFormatter={v=>format(parseISO(String(v)),'MMM d')} tick={{fontSize:10,fill:'var(--overview-muted)'}} axisLine={false} tickLine={false} minTickGap={14}/>
-       <YAxis width={38} domain={[0,yMax]} tick={{fontSize:10,fill:'var(--overview-muted)'}} axisLine={false} tickLine={false} tickCount={5} allowDecimals={false}/>
-       <Tooltip labelFormatter={v=>format(parseISO(String(v)),'EEEE, MMM d')} formatter={(v,name)=>[`${Number(v).toFixed(unit==='h'?1:0)} ${unit}`,String(name)]} contentStyle={{background:'var(--overview-tooltip)',border:'1px solid var(--overview-line)',borderRadius:12,color:'var(--overview-ink)',fontSize:11}}/>
-       <Line type="monotone" dataKey="value" name={title} stroke="var(--trend-primary)" strokeWidth={2.4} dot={{r:2.5,strokeWidth:0,fill:'var(--trend-primary)'}} activeDot={{r:5}} connectNulls={false} isAnimationActive={false}/>
-       {secondaryLabel&&<Line type="monotone" dataKey="adjusted" name={secondaryLabel} stroke="var(--trend-secondary)" strokeWidth={2.3} dot={{r:2.5,strokeWidth:0,fill:'var(--trend-secondary)'}} activeDot={{r:5}} connectNulls={false} isAnimationActive={false}/>}
-      </LineChart>
-     </ResponsiveContainer>
+   <div className="trend-chart-frame">
+    <div className="trend-fixed-y" aria-label={`${title} Y axis from 0 to ${axisLabel(scale.max,unit)} ${unit}`}>
+     <div className="trend-fixed-y-ticks" aria-hidden="true">{[...scale.ticks].reverse().map((t,i)=><span key={t} style={{top:(i/(scale.ticks.length-1)*100)+'%'}}>{axisLabel(t,unit)}</span>)}</div>
+    </div>
+    <div className="trend-scroll" ref={scrollRef} tabIndex={0} aria-label={title+' trend, scroll horizontally for earlier entries'}>
+     <div className="trend-plot" style={{width:Math.max(100,series.length/7*100)+'%'}}>
+      <ResponsiveContainer width="100%" height={222}>
+       <LineChart data={series} margin={{top:12,right:15,bottom:0,left:0}}>
+        <YAxis hide width={0} domain={[0,scale.max]} ticks={scale.ticks} allowDecimals={true}/>
+        <CartesianGrid stroke="var(--overview-grid)" strokeDasharray="3 5" vertical horizontal/>
+        <XAxis dataKey="date" height={25} tickFormatter={v=>format(parseISO(String(v)),'MMM d')} tick={{fontSize:10,fill:'var(--overview-muted)'}} axisLine={false} tickLine={false} minTickGap={14}/>
+        <Tooltip labelFormatter={v=>format(parseISO(String(v)),'EEEE, MMM d')} formatter={(v,name)=>[`${Number(v).toFixed(unit==='h'||unit==='L'?2:0)} ${unit}`,String(name)]} contentStyle={{background:'var(--overview-tooltip)',border:'1px solid var(--overview-line)',borderRadius:12,color:'var(--overview-ink)',fontSize:11}}/>
+        {upperTarget!==undefined&&<ReferenceLine y={upperTarget} stroke="var(--overview-target-upper)" strokeDasharray="2 5" strokeWidth={1.2} ifOverflow="extendDomain"/>}
+        <ReferenceLine y={target} stroke="var(--overview-target)" strokeDasharray="7 4" strokeWidth={1.8} ifOverflow="extendDomain"/>
+        <Line type="monotone" dataKey="value" name={title==='Sleep'?'Time in bed':title} stroke="var(--trend-primary)" strokeWidth={2.4} dot={{r:2.5,strokeWidth:0,fill:'var(--trend-primary)'}} activeDot={{r:5}} connectNulls={false} isAnimationActive={false}/>
+        {secondaryLabel&&<Line type="monotone" dataKey="adjusted" name={secondaryLabel} stroke="var(--trend-secondary)" strokeWidth={2.3} dot={{r:2.5,strokeWidth:0,fill:'var(--trend-secondary)'}} activeDot={{r:5}} connectNulls={false} isAnimationActive={false}/>}
+       </LineChart>
+      </ResponsiveContainer>
+     </div>
     </div>
    </div>
    <div className="trend-footer">
-    {secondaryLabel?<span><i className="trend-key primary"/> Time in bed <i className="trend-key secondary"/> Adjusted</span>:<span>Swipe left for earlier entries</span>}
-    <span>7 visible · up to 30</span>
+    <span>{secondaryLabel?<><i className="trend-key primary"/> In bed <i className="trend-key secondary"/> Adjusted</>:<>Swipe for history</>}</span>
+    <span className="trend-target"><i className="trend-key target"/> Target {upperTarget!==undefined?`${target}–${upperTarget} ${unit}`:targetLabel(target,unit)}</span>
    </div>
   </>}
  </section>;
@@ -109,7 +121,7 @@ export default function TodayDashboard({sleep,onOpen}:Props){
   {name:'Calories',value:`${Math.round(consumed.calories)} kcal`,detail:`${targets.calories} kcal goal`,icon:<Flame size={21}/>,className:'calories',tab:'nutrition',number:consumed.calories,target:targets.calories},
   {name:'Workout',value:trained?`${trained} sets`:'No sets',detail:`${todayWorkouts.length} session${todayWorkouts.length===1?'':'s'} today`,icon:<Dumbbell size={21}/>,className:'workout',tab:'workout'}
  ];
- if(burned!==null||goals.calorieBurnTarget!=null)cards.push({name:'Workout energy',value:burned===null?'—':`~${Math.round(burned)} kcal`,detail:'Estimated',icon:<Flame size={21}/>,className:'calories',tab:'workout'});
+ cards.push({name:'Workout energy',value:burned===null?'—':`~${Math.round(burned)} kcal`,detail:burned===null?'Not measured yet':'Estimated from logged activity',icon:<Flame size={21}/>,className:'calories',tab:'workout'});
  if(goals.workoutDaysPerWeek!=null)cards.push({name:'Training target',value:`${goals.workoutDaysPerWeek} days/week`,detail:'Weekly target',icon:<Target size={21}/>,className:'target',tab:'workout'});
  const loggedNights=sleep.filter(s=>s.bedMinutes!==null&&s.estimatedMinutes!==null).map(s=>({date:s.sleepDate,value:hours(s.bedMinutes!),adjusted:hours(s.estimatedMinutes!)})).sort((a,b)=>a.date.localeCompare(b.date));
  const foodDates=Array.from(new Set<string>(foods.map(f=>f.date))).sort();
@@ -117,7 +129,6 @@ export default function TodayDashboard({sleep,onOpen}:Props){
  const calorieSeries=foodDates.map(date=>({date,value:Math.round(foodTotals(foods.filter(f=>f.date===date)).calories)}));
  const waterDates=Array.from(new Set<string>(waters.map(w=>w.date))).sort();
  const waterSeries=waterDates.map(date=>({date,value:Math.round(waters.filter(w=>w.date===date).reduce((sum,w)=>sum+w.amountMl,0)/10)/100}));
- const workoutSeries=workouts.filter(w=>w.status==='completed').map(w=>({date:w.date,value:sets.filter(s=>s.sessionId===w.id&&s.setKind!=='warmup').length})).reduce<DataRow[]>((a,row)=>{const existing=a.find(x=>x.date===row.date);if(existing)existing.value+=row.value;else a.push(row);return a;},[]).sort((a,b)=>a.date.localeCompare(b.date));
  return <div className="today-view overview-v080">
   <header className="overview-heading"><h1>Daily overview</h1><time dateTime={today}>{format(new Date(),'EEEE, d MMMM yyyy')}</time></header>
   <div className="today-card-grid overview-card-grid">{cards.map(c=><button key={c.name} className={`today-metric overview-metric ${c.className}`} onClick={()=>onOpen(c.tab)}>
@@ -127,7 +138,7 @@ export default function TodayDashboard({sleep,onOpen}:Props){
    {c.isSleep?<ProgressBar mode="sleep" value={lastSleep?.estimatedMinutes??null} target={720}/>:c.target&&<ProgressBar value={c.number??0} target={c.target}/>}
   </button>)}</div>
   <section className="panel today-trends overview-rolling"><div className="section-head"><div><h3>Rolling windows</h3></div><CalendarDays size={18}/></div>
-   <div className="today-table-wrap"><table className="today-table"><thead><tr><th>Metric</th>{windows.map(w=><th key={w.days}>{w.days}d</th>)}</tr></thead><tbody>
+   <div className="today-table-wrap"><table className="today-table"><colgroup><col className="rolling-metric-col"/><col/><col/><col/></colgroup><thead><tr><th>Metric</th>{windows.map(w=><th key={w.days}>{w.days}d</th>)}</tr></thead><tbody>
     <tr><th><Moon size={15}/> Sleep</th>{windows.map(w=><td key={w.days}><strong>{w.sleep===null?'—':minutesLabel(Math.round(w.sleep))}</strong><small>{w.sleepCount} nights</small></td>)}</tr>
     <tr><th><Utensils size={15}/> Protein</th>{windows.map(w=><td key={w.days}><strong>{pretty(w.protein,0)} g</strong><small>{w.proteinCount} days</small></td>)}</tr>
     <tr><th><Droplets size={15}/> Water</th>{windows.map(w=><td key={w.days}><strong>{w.water===null?'—':(w.water/1000).toFixed(2)+' L'}</strong><small>{w.waterCount} days</small></td>)}</tr>
@@ -136,11 +147,11 @@ export default function TodayDashboard({sleep,onOpen}:Props){
    </tbody></table></div>
   </section>
   <section className="overview-trend-stack"><div className="overview-section-heading"><h2>Trends</h2><span>Scroll each chart to explore history</span></div>
-   <TrendPanel title="Sleep" unit="h" data={loggedNights} secondaryLabel="Adjusted"/>
-   <TrendPanel title="Protein" unit="g" data={proteinSeries}/>
-   <TrendPanel title="Water" unit="L" data={waterSeries}/>
-   <TrendPanel title="Calories" unit="kcal" data={calorieSeries}/>
-   <TrendPanel title="Workout sets" unit="sets" data={workoutSeries}/>
+   <TrendPanel title="Sleep" unit="h" data={loggedNights} target={8} upperTarget={10} secondaryLabel="Adjusted"/>
+   <TrendPanel title="Protein" unit="g" data={proteinSeries} target={targets.protein}/>
+   <TrendPanel title="Water" unit="L" data={waterSeries} target={targets.waterMl/1000}/>
+   <TrendPanel title="Calories" unit="kcal" data={calorieSeries} target={targets.calories}/>
+   <WorkoutMuscleCalendar sessions={rawWorkouts} sets={sets} exercises={exercises} cardio={cardios}/>
   </section>
  </div>;
 }
