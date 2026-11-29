@@ -126,7 +126,7 @@ function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;m
       {colourStops.map((stop,i)=><stop key={i} offset={stop.offset} stopColor={stop.color}/>)}
      </linearGradient></defs>
      <CartesianGrid stroke="var(--sleep-chart-grid)" horizontal vertical strokeDasharray="3 5"/>
-     <XAxis dataKey="label" interval={0} height={30} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9}/>
+     <XAxis dataKey="label" interval={0} height={34} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9} tickMargin={4} padding={{left:8,right:18}}/>
      <YAxis type="number" domain={durationDomain} allowDataOverflow ticks={durationTicks} tick={false} tickLine={false} axisLine={false} width={0}/>
      <Tooltip content={<ChartTooltip prefs={prefs}/>} cursor={cursor} isAnimationActive={false}/>
      <ReferenceLine y={prefs.idealMinMinutes} stroke="var(--sleep-ideal-line)" strokeDasharray="5 5" strokeOpacity={0.7}/>
@@ -140,7 +140,7 @@ function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;m
       }} activeDot={{r:7,stroke:'var(--sleep-chart-dot-border)',strokeWidth:2}}/>
     </ComposedChart>:<ComposedChart data={data} margin={{top:15,right:18,bottom:10,left:0}}>
      <CartesianGrid stroke="var(--sleep-chart-grid)" horizontal vertical strokeDasharray="3 5"/>
-     <XAxis dataKey="label" interval={0} height={30} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9}/>
+     <XAxis dataKey="label" interval={0} height={34} tickLine={false} axisLine={{stroke:'var(--sleep-chart-axis-line)'}} tick={tickFont} dy={9} tickMargin={4} padding={{left:8,right:18}}/>
      <YAxis type="number" domain={timingDomain} allowDataOverflow ticks={timingTicks} tick={false} tickLine={false} axisLine={false} width={0}/>
      <Tooltip content={<ChartTooltip prefs={prefs}/>} cursor={cursor} isAnimationActive={false}/>
      <Area type="linear" dataKey="range" stroke="none" fill="var(--sleep-chart-range)" fillOpacity={0.25} connectNulls={false} isAnimationActive={false}/>
@@ -153,12 +153,6 @@ function Graph({records,prefs,mode}:{records:EnrichedSleep[];prefs:Preferences;m
     </div>
    </div>
   </div>
-  <div className="chart-foot"><span><Info size={13}/>
-    {complete.length?mode==='duration'
-     ?`Visible Y-range: ${minutesLabel(Math.round(durationDomain[0]))}–${minutesLabel(Math.round(durationDomain[1]))}; one-hour margin. Lines may bridge unlogged dates, without creating records.`
-     :`Visible Y-range: ${clockCoordinate(timingDomain[0])} to ${clockCoordinate(timingDomain[1])}; one-hour margin around plotted times.`
-     :'No completed sleep records in this date range.'}
-   </span><span>Tap/hover a point for its date, bedtime, wake-up and duration · Swipe for older dates</span></div>
   {mode==='duration'&&<div className="scale"><div className="scale-bar"/><div className="scale-legend"><span>Too little</span><span>Ideal {prefs.idealMinMinutes/60}–{prefs.idealMaxMinutes/60}h</span><span>Too much</span></div></div>}
  </div>;
 }
@@ -253,7 +247,6 @@ function App(){
     {tab==='workout'&&<WorkoutBoundary onSettings={()=>nav('settings')}><WorkoutTracker notify={notify}/></WorkoutBoundary>}
     {tab==='nutrition'&&<NutritionTracker notify={notify}/>}
     {tab==='sleep'&&<div className="sleep-page">
-     {records.some(r=>r.isDemo)&&<div className="demo-banner"><Info size={16}/> DEMO nights are loaded for testing. They are not your actual sleep records.</div>}
      <div className="hero sleep-journal-hero"><div className="hero-copy"><div className="hero-kicker">YOUR SLEEP SPACE</div><h2>Your sleep<br/><em>journal.</em></h2><p>Log your bedtime and wake-up. See how your rest changes over time.</p><div className="hero-actions"><Button onClick={()=>void logNow(pending?'wake':'bed')}>{pending?<Sunrise size={17}/>:<Moon size={17}/>} {pending?"I'm awake now":'Going to bed now'}</Button><Button kind="soft" onClick={()=>setModal(pending??'new')}><Clock3 size={17}/> {pending?'Edit active night':'Manual entry'}</Button></div>{pending&&<div className="pending-note">In bed since {timeOf(pending.bedtime)} · Night of {fmtDate(pending.sleepDate)}</div>}</div><div className="hero-art" aria-hidden="true"><div className="orb orb1"/><div className="orb orb2"/><div className="moon-crescent"/><span className="star one">✦</span><span className="star two">✦</span></div></div>
      <div className="stat-grid"><Stat tone="purple" icon={<BedDouble size={20}/>} label="Latest time in bed" value={minutesLabel(latest?.bedMinutes??null)} sub={latest?`Night of ${fmtDate(latest.sleepDate)}`:'Awaiting a record'}/><Stat tone="peach" icon={<Moon size={20}/>} label="Adjusted estimate" value={minutesLabel(latest?.estimatedMinutes??null)} sub={`Time in bed minus ${prefs.latencyMinutes} min`}/><Stat tone="mint" icon={<TrendingUp size={20}/>} label="7-day median" value={minutesLabel(sevenMedian===null?null:Math.round(sevenMedian))} sub={`${seven.length} recorded nights`}/><Stat tone="coral" icon={<Activity size={20}/>} label="Outside ideal · 30 days" value={String(missed)} sub={`${ideal} ideal / ${completeRecent.length} completed`}/></div>
      <div className="charts-stack sleep-chart-stack"><Graph records={records} prefs={prefs} mode="duration"/><Graph records={records} prefs={prefs} mode="timing"/></div>

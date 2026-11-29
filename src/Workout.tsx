@@ -60,6 +60,7 @@ export default function WorkoutTracker({notify}:{notify:(message:string)=>void})
  const [historyDraft,setHistoryDraft]=useState<HistoryDraft|null>(null);const [historyEditingId,setHistoryEditingId]=useState<string|null>(null);
 
  const [speed,setSpeed]=useState('4.2');const [incline,setIncline]=useState('8');const [minutes,setMinutes]=useState('15');
+ const [cardioFilterDate,setCardioFilterDate]=useState(date(new Date()));const [editingCardioId,setEditingCardioId]=useState<string|null>(null);
  const [historyId,setHistoryId]=useState('');const [muscle,setMuscle]=useState('chest');
  const [search,setSearch]=useState('');const [newName,setNewName]=useState('');
  const [editExerciseId,setEditExerciseId]=useState<string|null>(null);const [newCategory,setNewCategory]=useState('strength');const [newEquipment,setNewEquipment]=useState('dumbbell');
@@ -76,9 +77,12 @@ export default function WorkoutTracker({notify}:{notify:(message:string)=>void})
  const chosen=historyId?sessions.find(s=>s.id===historyId):latest;
  const chosenSets=chosen?sets.filter(s=>s.sessionId===chosen.id):[];
  const byExerciseId=new Map(exercises.map(e=>[e.id,e]));
+ const sessionById=new Map(sessions.map(s=>[s.id,s]));
+ const cardioForFilterDate=cardio.filter(c=>sessionById.get(c.sessionId)?.date===cardioFilterDate).sort((a,b)=>b.startedAt.localeCompare(a.startedAt));
  const exerciseOptions=exercises.filter(e=>matchesExercise(e,filterRegion,filterSplit));
   const filteredExercises=exerciseOptions.filter(e=>e.name.toLowerCase().includes(search.toLowerCase())||e.category.toLowerCase().includes(search.toLowerCase()));
   useEffect(()=>{if(exerciseOptions.length){if(!exerciseOptions.some(e=>e.id===logExercise)){setLogExercise(exerciseOptions[0].id);setLoadUnit('');}if(!exerciseOptions.some(e=>e.id===selectedExercise))setSelectedExercise(exerciseOptions[0].id);}},[exercises,filterRegion,filterSplit]);
+  useEffect(()=>{setCardioFilterDate(workoutDay);},[workoutDay]);
  const selectedTrend=exerciseTrend(sets,sessions,selectedExercise);
  const selectedUnit=selectedTrend.at(-1)?.unit;
  const trends=selectedTrend.filter(s=>s.unit===selectedUnit);
@@ -181,10 +185,31 @@ export default function WorkoutTracker({notify}:{notify:(message:string)=>void})
   const dur=Number(minutes),sp=Number(speed),inc=Number(incline);
   if(!Number.isFinite(dur)||dur<=0||dur>360||!Number.isFinite(sp)||sp<=0||sp>15||!Number.isFinite(inc)||inc<0||inc>40)return notify('Check treadmill duration, speed and incline');
   const daySession=await ensureDaySession(workoutDay);const loggedAt=new Date().toISOString();
-  // Timestamps represent entry time, not a measured workout clock interval.
-  await db.cardioIntervals.add({id:crypto.randomUUID(),sessionId:daySession.id,kind:'incline_treadmill',startedAt:loggedAt,endedAt:loggedAt,durationMinutes:dur,speedKmh:sp,inclinePercent:inc,bodyWeightKg:daySession.bodyWeightKg,isDemo:false});
-  notify('Treadmill activity saved for '+workoutDay);
+  const cardioRecord={sessionId:daySession.id,kind:'incline_treadmill' as const,startedAt:loggedAt,endedAt:loggedAt,durationMinutes:dur,speedKmh:sp,inclinePercent:inc,bodyWeightKg:daySession.bodyWeightKg,isDemo:false};
+  if(editingCardioId){
+   const current=cardio.find(c=>c.id===editingCardioId);
+   if(current)await db.cardioIntervals.put({...current,...cardioRecord,id:editingCardioId});
+   notify('Cardio updated for '+workoutDay);
+   setEditingCardioId(null);
+  }else{
+   await db.cardioIntervals.add({id:crypto.randomUUID(),...cardioRecord});
+   notify('Treadmill activity saved for '+workoutDay);
+  }
+  setCardioFilterDate(workoutDay);
+  setSpeed('4.2');setIncline('8');setMinutes('15');
  }
+ function startCardioEdit(entry:CardioInterval){
+  const sessionDate=sessionById.get(entry.sessionId)?.date ?? workoutDay;
+  setEditingCardioId(entry.id);
+  setWorkoutDay(sessionDate);
+  setCardioFilterDate(sessionDate);
+  setSpeed(String(entry.speedKmh));
+  setIncline(String(entry.inclinePercent));
+  setMinutes(String(entry.durationMinutes));
+  setPane('cardio');
+  notify('Editing cardio entry for '+sessionDate);
+ }
+ function cancelCardioEdit(){setEditingCardioId(null);setSpeed('4.2');setIncline('8');setMinutes('15');}
  async function deleteSession(s:WorkoutSession){if(!confirm(`Delete workout ${s.date} and all its sets?`))return;await db.transaction('rw',db.workoutSessions,db.workoutSets,db.cardioIntervals,async()=>{await db.workoutSets.where('sessionId').equals(s.id).delete();await db.cardioIntervals.where('sessionId').equals(s.id).delete();await db.workoutSessions.delete(s.id)});notify('Workout deleted');setHistoryId('')}
  async function addExercise(){
  if(newName.trim().length<3||!newCategory.trim())return notify('Enter an exercise name and category');
@@ -198,7 +223,7 @@ export default function WorkoutTracker({notify}:{notify:(message:string)=>void})
 }
  return <div className="workout-page">
   <div className="page-heading"><div><div className="eyebrow">MOVE WITH PURPOSE</div><h1>Workout tracker<span className="heading-spark">✦</span></h1><p>Log your sets, cardio and training progress.</p></div><span className="workout-chip"><Dumbbell size={15}/> Your training space</span></div>
-  {sessions.some(s=>s.isDemo)&&<div className="demo-banner"><Info size={16}/> Example workouts loaded (70 kg sample body mass). Charts, weights and calories are demonstrations, not your records. Remove them under Settings.</div>}<div className="workout-top-stats"><div className="workout-mini-stat"><CalendarDays size={20}/><strong>{uniqueDays}</strong><span>Training days · last 30</span></div><div className="workout-mini-stat"><Dumbbell size={20}/><strong>{recentSets.length}</strong><span>Recorded sets · last 30</span></div><div className="workout-mini-stat"><Dumbbell size={20}/><strong>{recentSessions.length}</strong><span>Completed sessions</span></div><div className="workout-mini-stat"><Flame size={20}/><strong>{latest?`${totalSessionKcal(latest,cardio.filter(c=>c.sessionId===latest.id),sets,exercises)??'—'}`:'—'}</strong><span>Latest session kcal · estimated</span></div></div>
+  <div className="workout-top-stats"><div className="workout-mini-stat"><CalendarDays size={20}/><strong>{uniqueDays}</strong><span>Training days · last 30</span></div><div className="workout-mini-stat"><Dumbbell size={20}/><strong>{recentSets.length}</strong><span>Recorded sets · last 30</span></div><div className="workout-mini-stat"><Dumbbell size={20}/><strong>{recentSessions.length}</strong><span>Completed sessions</span></div><div className="workout-mini-stat"><Flame size={20}/><strong>{latest?`${totalSessionKcal(latest,cardio.filter(c=>c.sessionId===latest.id),sets,exercises)??'—'}`:'—'}</strong><span>Latest session kcal · estimated</span></div></div>
   <div className="workout-tabs">{([['session','Log sets',<Plus size={15}/>],['recommendations','Recommendations',<TrendingUp size={15}/>],['history','History',<CalendarDays size={15}/>],['progress','Progress',<TrendingUp size={15}/>],['muscles','Muscle map',<Activity size={15}/>],['library','Exercises',<BookOpen size={15}/>],['cardio','Cardio',<HeartPulse size={15}/>]] as [Pane,string,React.ReactNode][]).map(([id,label,icon])=><button key={id} onClick={()=>setPane(id)} className={pane===id?'selected':''}>{icon}{label}</button>)}</div>
    {['progress','library'].includes(pane)&&filterControls}
    {pane==='recommendations'&&<section className="panel focus-panel"><div className="section-head"><div><div className="eyebrow">PERSONALISED TRAINING IDEAS</div><h3>{focus.title}</h3><p>{focus.reason}</p></div><span className="rest-chip">Optional recommendation</span></div>
@@ -231,8 +256,9 @@ export default function WorkoutTracker({notify}:{notify:(message:string)=>void})
    <label className="workout-input">Training date<input type="date" value={workoutDay} onChange={e=>setWorkoutDay(e.target.value)}/></label>
    <div className="workout-three"><label className="workout-input">Speed (km/h)<input type="number" value={speed} min="0.1" step="0.1" onChange={e=>setSpeed(e.target.value)}/></label><label className="workout-input">Incline (%)<input type="number" value={incline} min="0" step="0.5" onChange={e=>setIncline(e.target.value)}/></label><label className="workout-input">Duration (min)<input type="number" value={minutes} min="1" onChange={e=>setMinutes(e.target.value)}/></label></div>
    <div className="cardio-estimate"><Flame size={22}/><div><strong>{treadmillKcal(goals?.bodyWeightKg??null,Number(speed),Number(incline),Number(minutes))??'—'} kcal</strong><small>Approximate gross treadmill energy, not a wearable measurement.</small></div></div>
-   <button className="action-primary" onClick={()=>void addTreadmill()}><Plus size={16}/> Save cardio for {workoutDay}</button>
-   <div className="set-list">{cardio.slice(-15).reverse().map(c=><div key={c.id} className="set-row"><HeartPulse size={15}/><span>{sessions.find(s=>s.id===c.sessionId)?.date??'—'} · {c.durationMinutes} min · {c.speedKmh} km/h · {c.inclinePercent}%</span><span className="rest-chip">~{treadmillKcal(c.bodyWeightKg??goals?.bodyWeightKg??null,c.speedKmh,c.inclinePercent,c.durationMinutes)??'—'} kcal</span><button aria-label="Delete cardio" onClick={()=>{if(confirm('Delete this cardio record?'))void db.cardioIntervals.delete(c.id)}}><Trash2 size={14}/></button></div>)}</div>
+   <div className="session-buttons"><button className="action-primary" onClick={()=>void addTreadmill()}><Plus size={16}/>{editingCardioId?'Save cardio changes':`Save cardio for ${workoutDay}`}</button>{editingCardioId&&<button className="action-outline" onClick={cancelCardioEdit}>Cancel edit</button>}</div>
+   <div className="cardio-log-head"><label className="workout-input" style={{marginTop:0}}>Show cardio for date<input type="date" value={cardioFilterDate} onChange={e=>setCardioFilterDate(e.target.value)}/></label><span className="rest-chip">{cardioForFilterDate.length} entr{cardioForFilterDate.length===1?'y':'ies'}</span></div>
+   <div className="set-list">{cardioForFilterDate.length?cardioForFilterDate.map(c=><div key={c.id} className="set-row"><HeartPulse size={15}/><span>{sessionById.get(c.sessionId)?.date??'—'} · {c.durationMinutes} min · {c.speedKmh} km/h · {c.inclinePercent}%</span><span className="rest-chip">~{treadmillKcal(c.bodyWeightKg??goals?.bodyWeightKg??null,c.speedKmh,c.inclinePercent,c.durationMinutes)??'—'} kcal</span><button aria-label="Edit cardio" title="Edit cardio" onClick={()=>startCardioEdit(c)}><Pencil size={14}/></button><button aria-label="Delete cardio" onClick={()=>{if(confirm('Delete this cardio record?'))void db.cardioIntervals.delete(c.id)}}><Trash2 size={14}/></button></div>):<p className="empty-small">No cardio logged for this date.</p>}</div>
   </section>}
   {pane==='history'&&<div className="workout-columns">
    <section className="panel"><div className="section-head"><div><div className="eyebrow">YOUR TIMELINE</div><h3>Workout history</h3><p>Choose a session to review or add missing sets later.</p></div></div><div className="history-list">{sessions.length?sessions.map(s=><button className={'history-card '+(chosen?.id===s.id?'picked':'')} key={s.id} onClick={()=>{setHistoryId(s.id);setHistoryDraft(null);setHistoryEditingId(null)}}><span><b>{format(new Date(s.date+'T12:00:00'),'MMM d, yyyy')}</b><small>{s.isDemo?'DEMO | ':''}{s.status} | {sets.filter(x=>x.sessionId===s.id).length} sets</small><span className="workout-muscle-chips">{sessionMuscles(s.id,sets,byExerciseId).map(region=><i key={region} style={{background:muscleTint[region],color:muscleInk[region]}}>{muscleRegions.find(r=>r.id===region)?.label??region}</i>)}</span></span><strong>{sets.filter(x=>x.sessionId===s.id&&x.setKind!=='warmup').length} sets</strong><ArrowRight size={15}/></button>):<p className="empty-small">No workouts yet.</p>}</div></section>

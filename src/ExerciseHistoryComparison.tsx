@@ -1,6 +1,7 @@
 import {useMemo, useState} from 'react';
 import {format, parseISO} from 'date-fns';
 import {ArrowRight, BookOpen, History} from 'lucide-react';
+import {CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis} from 'recharts';
 import type {ExerciseDefinition, LoadUnit, WorkoutSession, WorkoutSet} from './models';
 import {recentExerciseSessions, relatedExerciseHistory, type ExerciseSessionHistory} from './exerciseHistory';
 import {muscleRegions} from './workoutFocus';
@@ -13,6 +14,12 @@ function loadLabel(weight: number | null, unit: LoadUnit) {
 }
 function dateLabel(isoDate: string) {
  return format(parseISO(isoDate), 'MMM d, yyyy');
+}
+
+function setVolumeValue(set: WorkoutSet) {
+ const base = set.unit === 'bodyweight' ? set.reps : (set.weight ?? 0) * set.reps;
+ const drops = set.dropStages.reduce((sum, stage) => sum + (stage.unit === 'bodyweight' ? stage.reps : stage.weight * stage.reps), 0);
+ return base + drops;
 }
 function SetTable({history}:{history:ExerciseSessionHistory}) {
  return <table className="comparison-set-table">
@@ -34,6 +41,21 @@ export default function ExerciseHistoryComparison({selected, exercises, sessions
  const [showAll, setShowAll] = useState(false);
  const past = useMemo(() => recentExerciseSessions(sessions, sets, selected?.id ?? '', 3), [sessions, sets, selected?.id]);
  const related = useMemo(() => relatedExerciseHistory(selected, exercises, sessions, sets), [selected, exercises, sessions, sets]);
+ const volumeRows = useMemo(() => {
+  if (!selected) return [] as {key:string; date:string; label:string; volume:number; reps:number; setCount:number; unit:LoadUnit}[];
+  const rows = sessions.map(session => {
+   const relevant = sets.filter(row => row.sessionId === session.id && row.exerciseId === selected.id && row.setKind !== 'warmup');
+   if (!relevant.length) return null;
+   const unit = relevant[0].unit;
+   const volume = relevant.reduce((sum, row) => sum + setVolumeValue(row), 0);
+   const reps = relevant.reduce((sum, row) => sum + row.reps + row.dropStages.reduce((n, stage) => n + stage.reps, 0), 0);
+   return {key:session.id, date:session.date, label:format(parseISO(session.date), 'MMM d'), volume, reps, setCount:relevant.length, unit};
+  }).filter((row): row is {key:string; date:string; label:string; volume:number; reps:number; setCount:number; unit:LoadUnit} => !!row)
+    .sort((a,b) => a.date.localeCompare(b.date));
+  const latestUnit = rows.at(-1)?.unit;
+  return latestUnit ? rows.filter(row => row.unit === latestUnit) : [];
+ }, [selected, sessions, sets]);
+ const volumeMax = volumeRows.length ? Math.max(...volumeRows.map(row => row.volume), 1) : 1;
  if (!selected) return null;
  const primaryGroups = muscleRegions.filter(region => region.muscles.some(m => selected.primaryMuscles.includes(m)));
  const withHistory = related.filter(item => item.sessions.length);
@@ -61,6 +83,13 @@ export default function ExerciseHistoryComparison({selected, exercises, sessions
       </div>;
     })}
    </div>
+  </div>
+  <div className="comparison-volume-block">
+   <div className="comparison-volume-head"><div><div className="eyebrow">SESSION VOLUME</div><h4>Total volume trend</h4></div></div>
+   {volumeRows.length ? <div className="comparison-volume-shell">
+    <div className="comparison-volume-axis"><ResponsiveContainer width="100%" height="100%"><LineChart data={volumeRows} margin={{top:12,right:0,left:0,bottom:26}}><YAxis width={38} domain={[0, Math.ceil(volumeMax * 1.1)]} tick={{fontSize:11,fill:'var(--comparison-axis,#75839a)'}} tickLine={false} axisLine={false}/></LineChart></ResponsiveContainer></div>
+    <div className="comparison-volume-scroll" role="region" tabIndex={0} aria-label="Volume trend across previous sessions"><div className="comparison-volume-plot" style={{width:`${Math.max(volumeRows.length * 64, 320)}px`}}><ResponsiveContainer width="100%" height="100%"><LineChart data={volumeRows} margin={{top:12,right:18,left:0,bottom:26}}><CartesianGrid stroke="var(--comparison-grid,#e4e9f2)" strokeDasharray="3 3" vertical={false}/><XAxis dataKey="label" tick={{fontSize:11,fill:'var(--comparison-axis,#75839a)'}} tickLine={false} axisLine={{stroke:'var(--comparison-grid,#e4e9f2)'}} padding={{left:8,right:18}}/><YAxis hide domain={[0, Math.ceil(volumeMax * 1.1)]}/><Tooltip formatter={(value:number)=>[Number(value).toFixed(1), volumeRows.at(-1)?.unit==='bodyweight'?'reps':'load × reps']} labelFormatter={(_,payload)=>payload?.[0]?.payload?.date ? dateLabel(payload[0].payload.date) : ''}/><Line type="monotone" dataKey="volume" name="Volume" stroke="var(--comparison-line,#7d69e1)" strokeWidth={3} dot={{r:4,fill:'var(--comparison-line,#7d69e1)'}} activeDot={{r:6}}/></LineChart></ResponsiveContainer></div></div>
+   </div> : <p className="comparison-empty">Log this exercise on multiple days to see its total session volume trend.</p>}
   </div>
   <div className="comparison-related-heading"><div>
     <div className="eyebrow">SAME PRIMARY MUSCLES</div><h4>Related exercises & previous sets</h4>
