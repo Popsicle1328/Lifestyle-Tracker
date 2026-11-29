@@ -31,11 +31,21 @@ export default function WorkoutTracker({notify}:{notify:(message:string)=>void})
  const [logError,setLogError]=useState<{field:string;message:string}|null>(null);
  const [saving,setSaving]=useState(false);
  const [savedMessage,setSavedMessage]=useState<string|null>(null);
- const rawSessions=useLiveQuery(()=>db.workoutSessions.orderBy('date').reverse().toArray(),[],[])??[];
- const sets=useLiveQuery(()=>db.workoutSets.toArray(),[],[])??[];
- const cardio=useLiveQuery(()=>db.cardioIntervals.toArray(),[],[])??[];
+ const storedSessions=useLiveQuery(()=>db.workoutSessions.orderBy('date').reverse().toArray(),[],[]);
+ const rawSessions=useMemo(()=> (storedSessions??[]).filter((s):s is WorkoutSession=>!!s&&typeof s.id==='string'&&typeof s.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s.date)&&typeof s.startedAt==='string'),[storedSessions]);
+ // Older or partially restored records can be missing optional fields. Normalise only
+ // the in-memory view; NEVER mutate or delete the user's stored history here.
+ const storedSets=useLiveQuery(()=>db.workoutSets.toArray(),[],[]);
+ const sets=useMemo(()=> (storedSets??[])
+  .filter((s):s is WorkoutSet=>!!s&&typeof s.id==='string'&&typeof s.sessionId==='string'&&typeof s.exerciseId==='string')
+  .map(s=>({...s,dropStages:Array.isArray(s.dropStages)?s.dropStages.filter(d=>d&&typeof d.weight==='number'&&typeof d.reps==='number'&&typeof d.unit==='string'):[],completedAt:typeof s.completedAt==='string'?s.completedAt:'',notes:typeof s.notes==='string'?s.notes:''})),[storedSets]);
+ const storedCardio=useLiveQuery(()=>db.cardioIntervals.toArray(),[],[]);
+ const cardio=useMemo(()=> (storedCardio??[]).filter((c):c is CardioInterval=>!!c&&typeof c.id==='string'&&typeof c.sessionId==='string'),[storedCardio]);
  const sessions=useMemo(()=>sessionsWithRecordedActivity(rawSessions,sets,cardio),[rawSessions,sets,cardio]);
- const exercises=useLiveQuery(()=>db.exercises.toArray(),[],[])??[];
+ const storedExercises=useLiveQuery(()=>db.exercises.toArray(),[],[]);
+ const exercises=useMemo(()=> (storedExercises??[])
+  .filter((e):e is ExerciseDefinition=>!!e&&typeof e.id==='string')
+  .map(e=>({...e,name:typeof e.name==='string'?e.name:e.id,category:typeof e.category==='string'?e.category:'strength',equipment:typeof e.equipment==='string'?e.equipment:'other',primaryMuscles:Array.isArray(e.primaryMuscles)?e.primaryMuscles.filter((m):m is string=>typeof m==='string'):[],secondaryMuscles:Array.isArray(e.secondaryMuscles)?e.secondaryMuscles.filter((m):m is string=>typeof m==='string'):[]})),[storedExercises]);
 
  const [selectedExercise,setSelectedExercise]=useState('flat_dumbbell_bench_press');
  const [logExercise,setLogExercise]=useState('flat_dumbbell_bench_press');

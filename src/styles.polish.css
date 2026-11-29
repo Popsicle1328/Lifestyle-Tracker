@@ -344,3 +344,13 @@ html[data-theme='dark'] .nutrition-food-line.archived{opacity:.75}
  .nutrition-food-line .food-thumb{width:43px;height:43px;flex-basis:43px}
  .nutrition-food-line button{padding:6px}
 }
+
+/* Permanent, high-contrast QA banner intentionally visible in both themes. */
+.staging-ribbon{position:fixed;top:0;left:0;right:0;width:100%;z-index:9999;background:#5135aa;color:#fff;font:700 12px/1.45 system-ui,sans-serif;text-align:center;letter-spacing:.04em;padding:10px 12px;border-bottom:3px solid #f2c75e}
+[data-theme="dark"] .staging-ribbon{background:#c8afff;color:#180b38;border-bottom-color:#f2c75e}
+.staging-safety-panel{grid-column:1/-1;border:2px solid #806dd7!important}
+.staging-safety-panel .safety-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.staging-safety-panel .safety-meta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--text-muted,#667085)}
+.staging-safety-panel .safety-status{font-size:12px;margin-top:10px;overflow-wrap:anywhere}
+
+html:has(.staging-ribbon) .main{padding-top:36px}html:has(.staging-ribbon) .sidebar{top:36px}
