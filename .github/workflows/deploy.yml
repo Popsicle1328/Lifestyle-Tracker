@@ -1,9 +1,9 @@
 
-name: Deploy Daymark to GitHub Pages
+name: Deploy Daymark TEST to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [main, staging]
   workflow_dispatch:
 
 permissions:
@@ -30,11 +30,14 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Run tests
-        run: npm run test --if-present
+      - name: Verify TEST package
+        run: npm run check:staging
+
+      - name: Run TEST-mode tests
+        run: npm run test:staging
 
       - name: Build PWA
-        run: npm run build
+        run: npm run build:staging
 
       - name: Verify built site
         run: test -f dist/index.html
