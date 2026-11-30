@@ -1,0 +1,27 @@
+{
+  "package": "Daymark skincare staging add-on",
+  "version": "0.8.7-skincare-staging",
+  "created_on": "2026-11-30",
+  "intended_destination": "Daymark testing repository only",
+  "kind": "safe additive overlay, not full original application repository",
+  "calendar": "gray by default, purple only when skincare marked done",
+  "file_count": 16,
+  "files": {
+    "CHANGELOG-STAGING.md": "ce5901d3a6f9410fc0dc9f08a930aedde8badf90fd1fd4946caee5229e9830c5",
+    "README-STAGING.md": "30c71a8a68d036e73da4d9704813493183a39defa15ca378dfbf1041ac272f16",
+    "public/skincare/index.html": "a5e6fd95fa12e91f60d47e9bc2bf8ff3d5f6a455180ddb006e9bd083d5ec6ef3",
+    "public/skincare/logic.js": "0361e7a1859e03f4e2a524267e564a4fbc40d2be218cef856b8815dc6fcd0a5b",
+    "public/skincare/main.js": "8aef9ce819d2589f149a46856aefd04f1d7819c9644637ad17d581b4ad7023bd",
+    "public/skincare/package.json": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035",
+    "public/skincare/storage.js": "3975d3f6307b5e8b52fa0af47fe95e2cda25b24a2585318d292e36ddd0722419",
+    "public/skincare/theme.css": "98f82374a043d9db3587bd0601ee6b0e6fea1523bae6f0cb8b75bf7d2fa26dd2",
+    "scripts/install-skincare.mjs": "87344e80010433613166f4715c5c76e5af6f67093c3a5763bf8230966ca71bae",
+    "src/skincare/logic.js": "0361e7a1859e03f4e2a524267e564a4fbc40d2be218cef856b8815dc6fcd0a5b",
+    "src/skincare/main.js": "8aef9ce819d2589f149a46856aefd04f1d7819c9644637ad17d581b4ad7023bd",
+    "src/skincare/package.json": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035",
+    "src/skincare/storage.js": "3975d3f6307b5e8b52fa0af47fe95e2cda25b24a2585318d292e36ddd0722419",
+    "src/skincare/theme.css": "98f82374a043d9db3587bd0601ee6b0e6fea1523bae6f0cb8b75bf7d2fa26dd2",
+    "tests/skincare.installer.test.mjs": "101a6deeb70b65cec2cb108520e61138e09b403caabdd6dd3c188fcf893033cd",
+    "tests/skincare.logic.test.mjs": "fbd4381daa2427b0e8e2f313fd2cbddf40b29e80f3d25a6e83a19ef0a5efc890"
+  }
+}
