@@ -111,7 +111,7 @@ export default function StorageSafetyPanel(){
    {external?.files&&external.files.length>0&&<div className="backup-file-list"><strong>Available daily copies</strong>{external.files.map(name=><div key={name}><span>{name.replace(/^daymark-(test|live)-/,'')}</span><button className="btn outline" onClick={()=>void run(()=>restore(name),'Restore completed')}>Restore missing records</button></div>)}</div>}
   </div>
   <div className="safety-actions">
-   <button className="btn outline" onClick={()=>void run(async()=>{const backup=await makeBackup();downloadFile(`daymark-${IS_STAGING?'TEST':'production'}-external-${isoDay()}.json`,new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));},'Download requested; confirm the file is in Downloads.')}>Download JSON backup</button>
+   <button className="btn outline" onClick={()=>void run(async()=>{const backup=await makeBackup();downloadFile(`daymark-${IS_STAGING?'test-':''}backup-download-${isoDay()}.json`,new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));},'Download requested; confirm the file is in Downloads.')}>Download JSON backup</button>
    <button className="btn outline" onClick={()=>void run(()=>createSafetySnapshot('manual'),'Verified browser snapshot saved')}>Save browser snapshot</button>
    <button className="btn outline" onClick={()=>void run(async()=>{if(!navigator.storage?.persist)throw Error('Persistent storage unsupported.');if(!await navigator.storage.persist())throw Error('Persistent storage denied.');},'Persistent storage granted.')}>Protect browser storage</button>
    {files[0]&&<button className="btn outline" onClick={()=>void run(()=>downloadSnapshot(files[0]),'Internal snapshot download requested')}>Download latest browser snapshot</button>}

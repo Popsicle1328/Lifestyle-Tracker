@@ -449,3 +449,29 @@ html[data-theme='dark'] .workout-page .comparison-muscles span{background:#442d5
  .workout-page .library-add-launch span{flex:1;min-width:105px}
  .workout-page .library-editor-container .library-add{padding:12px}
 }
+
+/* Daymark 0.8.6 Release — visible editing controls and measured food quantities. */
+.nutrition-page .nutrition-edit-selected,
+.nutrition-page .nutrition-food-line button.nutrition-edit-library{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ width:max-content;min-height:31px;padding:7px 10px;
+ border:1px solid #cde8e0;border-radius:9px;
+ background:#edf8f4;color:#247d68;font-weight:800;font-size:10.5px;
+ white-space:nowrap;
+}
+.nutrition-page .nutrition-edit-selected{margin-top:7px}
+.nutrition-page .food-quantity-reference{
+ display:block;line-height:1.35;margin-top:4px;
+ font-size:10px;font-weight:600;color:var(--dm-muted,#7a899a);
+}
+.nutrition-page .nutrition-food-editor{scroll-margin-top:18px}
+html[data-theme='dark'] .nutrition-page .nutrition-edit-selected,
+html[data-theme='dark'] .nutrition-page .nutrition-food-line button.nutrition-edit-library{
+ background:#25483f!important;border-color:#4a7967!important;color:#b6efdb!important;
+}
+@media(max-width:520px){
+ .nutrition-page .nutrition-food-line{flex-wrap:wrap;row-gap:5px}
+ .nutrition-page .nutrition-food-line .nutrition-food-description{flex:1 1 calc(100% - 56px)}
+ .nutrition-page .nutrition-food-line button.nutrition-log-select{margin-left:auto}
+ .nutrition-page .nutrition-edit-selected{max-width:100%}
+}

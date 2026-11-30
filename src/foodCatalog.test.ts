@@ -18,9 +18,9 @@ describe('Indian starter food library',()=>{
  });
  it('includes exact one-serving nutrition for the two branded additions',()=>{
   const yeast=STARTER_FOODS.find(f=>f.id===NEW_BRANDED_FOOD_IDS[0])!;
-  expect([yeast.portionAmount,yeast.portionUnit,yeast.calories,yeast.protein,yeast.carbs,yeast.fat]).toEqual([36,'g scoop',149.49,26,6.49,2.2]);
+  expect([yeast.portionAmount,yeast.portionUnit,yeast.calories,yeast.protein,yeast.carbs,yeast.fat]).toEqual([36,'g',149.49,26,6.49,2.2]);
   const shake=STARTER_FOODS.find(f=>f.id===NEW_BRANDED_FOOD_IDS[1])!;
-  expect([shake.portionAmount,shake.portionUnit,shake.calories,shake.protein,shake.carbs,shake.fat]).toEqual([200,'mL bottle',138,20,19,1.5]);
+  expect([shake.portionAmount,shake.portionUnit,shake.calories,shake.protein,shake.carbs,shake.fat]).toEqual([200,'mL',138,20,19,1.5]);
   expect(new Set(NEW_BRANDED_FOOD_IDS).size).toBe(2);
  });
  it('snapshots are valid, complete, local and nonnegative',()=>{

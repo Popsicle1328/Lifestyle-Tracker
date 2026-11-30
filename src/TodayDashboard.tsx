@@ -2,11 +2,11 @@ import {useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {format,parseISO,subDays} from 'date-fns';
 import {useLiveQuery} from 'dexie-react-hooks';
 import {CartesianGrid,Line,LineChart,ReferenceLine,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
-import {CalendarDays,Droplets,Dumbbell,Flame,Moon,Target,Utensils} from 'lucide-react';
+import {CalendarDays,Droplets,Dumbbell,Flame,Moon,Sparkles,Utensils} from 'lucide-react';
 import {db,getNutritionPrefs} from './db';
 import {foodTotals} from './nutritionLogic';
 import {DEFAULT_NUTRITION_PREFS,type EnrichedSleep,type Preferences} from './models';
-import {minutesLabel} from './logic';
+import {dateForNight,minutesLabel} from './logic';
 import {averageRecorded} from './recordedAverages';
 import {sessionsWithRecordedActivity} from './workoutMetrics';
 import {totalSessionKcal} from './workoutLogic';
@@ -14,7 +14,7 @@ import {percentOf,resolveTargets,sleepBar} from './targetLogic';
 import WorkoutMuscleCalendar from './WorkoutMuscleCalendar';
 import {trendScale} from './trendScale';
 
-type Props={sleep:EnrichedSleep[];sleepPrefs:Preferences;onOpen:(tab:'sleep'|'nutrition'|'workout')=>void};
+type Props={sleep:EnrichedSleep[];sleepPrefs:Preferences;onOpen:(tab:'sleep'|'nutrition'|'workout'|'skincare')=>void};
 type Tab=Props['onOpen'] extends (tab:infer T)=>void?T:never;
 type DataRow={date:string;value:number;adjusted?:number};
 const dateKey=(d:Date)=>format(d,'yyyy-MM-dd');
@@ -89,7 +89,7 @@ function TrendPanel({title,unit,data,secondaryLabel,target,upperTarget}:{title:s
 }
 
 type MetricCard={name:string;value:string;detail:string;icon:ReactNode;className:string;tab:Tab;target?:number;number?:number;isSleep?:boolean};
-export default function TodayDashboard({sleep,onOpen}:Props){
+export default function TodayDashboard({sleep,sleepPrefs,onOpen}:Props){
  const rawWorkouts=useLiveQuery(()=>db.workoutSessions.toArray(),[],[])??[];
  const cardios=useLiveQuery(()=>db.cardioIntervals.toArray(),[],[])??[];
  const sets=useLiveQuery(()=>db.workoutSets.toArray(),[],[])??[];
@@ -97,9 +97,11 @@ export default function TodayDashboard({sleep,onOpen}:Props){
  const workouts=sessionsWithRecordedActivity(rawWorkouts,sets,cardios);
  const foods=useLiveQuery(()=>db.foodLogs.toArray(),[],[])??[];
  const waters=useLiveQuery(()=>db.waterLogs.toArray(),[],[])??[];
+ const skincare=useLiveQuery(()=>db.skincare.toArray(),[],[])??[];
  const goals=useLiveQuery(()=>getNutritionPrefs(),[],DEFAULT_NUTRITION_PREFS)??DEFAULT_NUTRITION_PREFS;
  const targets=resolveTargets(goals);
  const today=dateKey(new Date());
+ const currentNight=dateForNight(new Date(),sleepPrefs.dayCutoffHour);
  const lastSleep=[...sleep].reverse().find(s=>s.estimatedMinutes!==null);
  const consumed=foodTotals(foods.filter(f=>f.date===today));
  const drunk=waters.filter(w=>w.date===today).reduce((sum,w)=>sum+w.amountMl,0);
@@ -119,10 +121,10 @@ export default function TodayDashboard({sleep,onOpen}:Props){
   {name:'Protein',value:`${Math.round(consumed.protein)} g`,detail:`${targets.protein} g goal`,icon:<Utensils size={21}/>,className:'protein',tab:'nutrition',number:consumed.protein,target:targets.protein},
   {name:'Water',value:`${(drunk/1000).toFixed(2)} L`,detail:`${(targets.waterMl/1000).toFixed(2)} L goal`,icon:<Droplets size={21}/>,className:'water',tab:'nutrition',number:drunk,target:targets.waterMl},
   {name:'Calories',value:`${Math.round(consumed.calories)} kcal`,detail:`${targets.calories} kcal goal`,icon:<Flame size={21}/>,className:'calories',tab:'nutrition',number:consumed.calories,target:targets.calories},
-  {name:'Workout',value:trained?`${trained} sets`:'No sets',detail:`${todayWorkouts.length} session${todayWorkouts.length===1?'':'s'} today`,icon:<Dumbbell size={21}/>,className:'workout',tab:'workout'}
+  {name:'Workout',value:trained?`${trained} sets`:'No sets',detail:`${todayWorkouts.length} session${todayWorkouts.length===1?'':'s'} today`,icon:<Dumbbell size={21}/>,className:'workout',tab:'workout'},
+  {name:'Skincare',value:skincare.some(s=>s.date===currentNight)?'Completed':'Not logged',detail:`Night of ${format(parseISO(currentNight),'MMM d')}`,icon:<Sparkles size={21}/>,className:'skincare',tab:'skincare'}
  ];
- cards.push({name:'Workout energy',value:burned===null?'—':`~${Math.round(burned)} kcal`,detail:burned===null?'Not measured yet':'Estimated from logged activity',icon:<Flame size={21}/>,className:'calories',tab:'workout'});
- if(goals.workoutDaysPerWeek!=null)cards.push({name:'Training target',value:`${goals.workoutDaysPerWeek} days/week`,detail:'Weekly target',icon:<Target size={21}/>,className:'target',tab:'workout'});
+ const extraStats=[`Workout energy: ${burned===null?'not measured':`~${Math.round(burned)} kcal`}`,...(goals.workoutDaysPerWeek===null?[]:[`Training goal: ${goals.workoutDaysPerWeek} days/week`])];
  const loggedNights=sleep.filter(s=>s.bedMinutes!==null&&s.estimatedMinutes!==null).map(s=>({date:s.sleepDate,value:hours(s.bedMinutes!),adjusted:hours(s.estimatedMinutes!)})).sort((a,b)=>a.date.localeCompare(b.date));
  const foodDates=Array.from(new Set<string>(foods.map(f=>f.date))).sort();
  const proteinSeries=foodDates.map(date=>({date,value:Math.round(foodTotals(foods.filter(f=>f.date===date)).protein*10)/10}));
@@ -130,14 +132,20 @@ export default function TodayDashboard({sleep,onOpen}:Props){
  const waterDates=Array.from(new Set<string>(waters.map(w=>w.date))).sort();
  const waterSeries=waterDates.map(date=>({date,value:Math.round(waters.filter(w=>w.date===date).reduce((sum,w)=>sum+w.amountMl,0)/10)/100}));
  return <div className="today-view overview-v080">
-  <section className="overview-dashboard-shell" aria-label="Daily overview and current metrics">
-  <header className="overview-heading"><h1>Daily overview</h1><time dateTime={today}>{format(new Date(),'EEEE, d MMMM yyyy')}</time></header>
-  <div className="today-card-grid overview-card-grid">{cards.map(c=><button key={c.name} className={`today-metric overview-metric ${c.className}`} onClick={()=>onOpen(c.tab)}>
+  <section className="overview-hero-card overview-unified" aria-label="Daily overview and current metrics">
+   <div className="overview-hero-copy">
+    <span className="overview-hero-kicker">DAILY OVERVIEW</span>
+    <h1>Your day, in one place.</h1>
+    <p>Sleep, nutrition, training, and recovery — all within reach.</p>
+    <time dateTime={today}><CalendarDays size={15}/>{format(new Date(),'EEEE, d MMMM yyyy')}</time>
+   </div>
+   <div className="today-card-grid overview-card-grid">{cards.map(c=><button key={c.name} className={`today-metric overview-metric ${c.className}`} onClick={()=>onOpen(c.tab)}>
    <span className="today-metric-icon">{c.icon}</span>
    <span className="today-metric-title">{c.name}</span>
    <strong>{c.value}</strong><small>{c.detail}</small>
    {c.isSleep?<ProgressBar mode="sleep" value={lastSleep?.estimatedMinutes??null} target={720}/>:c.target&&<ProgressBar value={c.number??0} target={c.target}/>}
   </button>)}</div>
+  <div className="overview-extra-stats">{extraStats.map(s=><span key={s}>{s}</span>)}</div>
   </section>
   <section className="panel today-trends overview-rolling"><div className="section-head"><div><h3>Rolling windows</h3></div><CalendarDays size={18}/></div>
    <div className="today-table-wrap"><table className="today-table"><colgroup><col className="rolling-metric-col"/><col/><col/><col/></colgroup><thead><tr><th>Metric</th>{windows.map(w=><th key={w.days}>{w.days}d</th>)}</tr></thead><tbody>

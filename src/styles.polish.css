@@ -535,3 +535,42 @@ html[data-theme='dark'] .calendar-day-number{color:var(--overview-ink)}
 /* Ensure fixed axis labels align precisely with Recharts' 12px top and 25px bottom plot margins. */
 .trend-fixed-y-ticks{display:block}
 .trend-fixed-y-ticks span{position:absolute;right:0;transform:translateY(-50%)!important}
+
+
+/* v0.8.6 quick aesthetics patch */
+.overview-hero-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr);gap:20px;align-items:center;padding:24px 26px;margin-bottom:18px;border-radius:22px;border:1px solid #e8e4f7;background:linear-gradient(135deg,#fbf7ff 0%,#f5f2ff 45%,#eef8ff 100%);box-shadow:0 18px 45px rgba(114,95,201,.10);overflow:hidden;position:relative}
+.overview-hero-card:before{content:"";position:absolute;inset:auto auto -60px -40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at center,rgba(181,166,255,.25),rgba(181,166,255,0) 70%)}
+.overview-hero-copy{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start}
+.overview-hero-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:#8f7ac8;margin-bottom:10px}
+.overview-hero-copy h1{font-size:34px;line-height:1.08;letter-spacing:-1px;color:#363a59;margin:0 0 10px;text-align:left}
+.overview-hero-copy p{font-size:13px;line-height:1.65;color:#756f8f;max-width:460px;margin:0 0 14px;text-align:left}
+.overview-hero-copy time{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid #e9e4f8;font-size:12px;font-weight:800;color:#5d617e}
+.overview-hero-art{position:relative;min-height:152px}
+.overview-hero-badge{position:absolute;display:inline-flex;align-items:center;gap:8px;padding:11px 13px;border-radius:16px;background:rgba(255,255,255,.84);border:1px solid rgba(229,224,245,.95);box-shadow:0 10px 24px rgba(89,82,128,.08);color:#535871;font-size:12px;font-weight:800;backdrop-filter:blur(6px)}
+.overview-hero-badge em{font-style:normal}
+.overview-hero-badge.moon{top:2px;right:48px}
+.overview-hero-badge.water{top:52px;left:8px}
+.overview-hero-badge.food{bottom:14px;left:42px}
+.overview-hero-badge.training{right:0;bottom:32px}
+.overview-heading{display:none}
+.section-hero{position:relative;align-items:stretch;padding:24px 26px;border-radius:22px;border:1px solid #e7e2f4;overflow:hidden;background:linear-gradient(135deg,#fcfaff 0%,#f5f3ff 55%,#fff9f6 100%);box-shadow:0 18px 42px rgba(105,94,162,.08)}
+.section-hero .section-hero-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-width:0;position:relative;z-index:1}
+.section-hero .section-hero-copy h1{margin:2px 0 4px}
+.section-hero .workout-chip{margin-top:6px}
+.section-hero .section-hero-art{position:relative;display:grid;place-items:center;min-width:190px;min-height:132px;align-self:center}
+.section-hero .hero-glyph-ring{position:absolute;width:132px;height:132px;border-radius:50%;background:radial-gradient(circle at center,rgba(124,104,214,.18),rgba(124,104,214,0) 72%)}
+.workout-hero .section-hero-art svg{color:#8a72e9;opacity:.95;filter:drop-shadow(0 14px 28px rgba(113,96,188,.18))}
+.nutrition-hero{background:linear-gradient(135deg,#fffaf6 0%,#fff7fb 48%,#f6f5ff 100%)}
+.nutrition-hero .section-hero-art{grid-template-columns:repeat(2,74px);grid-template-rows:repeat(2,74px);gap:12px;justify-content:end}
+.nutrition-emoji{display:grid;place-items:center;width:74px;height:74px;border-radius:22px;background:rgba(255,255,255,.84);border:1px solid #efe3ea;box-shadow:0 12px 24px rgba(145,121,129,.10);font-size:32px}
+.nutrition-emoji.apple{transform:translateY(8px)}
+.nutrition-emoji.bowl{transform:translateY(-2px)}
+.nutrition-emoji.berry{transform:translateX(10px)}
+.nutrition-emoji.shake{transform:translate(-6px,6px)}
+.workout-page .workout-top-stats,.nutrition-page .nutrition-stats{margin-top:18px}
+@media (max-width: 900px){.overview-hero-card{grid-template-columns:1fr}.overview-hero-art{min-height:130px}.section-hero{flex-direction:column}.section-hero .section-hero-art,.nutrition-hero .section-hero-art{justify-content:start;min-height:110px}.nutrition-hero .section-hero-art{grid-template-columns:repeat(4,60px);grid-template-rows:1fr}.nutrition-emoji{width:60px;height:60px;font-size:26px}}
+html[data-theme='dark'] .overview-hero-card{background:linear-gradient(135deg,#222836 0%,#242c40 48%,#1f2937 100%);border-color:#3d4b63;box-shadow:none}
+html[data-theme='dark'] .overview-hero-copy h1,html[data-theme='dark'] .overview-hero-copy time,html[data-theme='dark'] .section-hero .section-hero-copy h1{color:var(--dm-ink)!important}
+html[data-theme='dark'] .overview-hero-copy p,html[data-theme='dark'] .overview-hero-kicker,html[data-theme='dark'] .section-hero .eyebrow,html[data-theme='dark'] .section-hero .page-heading p{color:#c0cae0!important}
+html[data-theme='dark'] .overview-hero-copy time,html[data-theme='dark'] .overview-hero-badge,html[data-theme='dark'] .nutrition-emoji,html[data-theme='dark'] .section-hero{background-color:rgba(19,24,33,.72);border-color:#45556f;color:#d8e3f8}
+html[data-theme='dark'] .section-hero{background:linear-gradient(135deg,#222836 0%,#262f43 48%,#222834 100%)!important;box-shadow:none}

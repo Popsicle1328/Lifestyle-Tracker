@@ -1,5 +1,5 @@
 /**
- * Staging is blocked outside approved test origins to protect real Daymark data.
+ * The Test app is blocked outside approved test origins to protect Release data.
  * This allowlist must remain explicit: do not accept every *.workers.dev host.
  */
 export const IS_STAGING = import.meta.env.VITE_DAYMARK_ENV === 'staging';
@@ -11,6 +11,7 @@ export function isAllowedStagingHost(hostname: string): boolean {
   return host === 'localhost'
     || host === '127.0.0.1'
     || host.endsWith('.pages.dev')
+    || host === 'mahireharsh1.github.io'
     || host === DAYMARK_WORKERS_TEST_HOST;
 }
 
@@ -20,6 +21,6 @@ export const DB_NAME = IS_STAGING ? 'daymark-staging-isolated-v1' : 'daymark-loc
 
 export function assertStagingIsolation(): void {
   if (IS_STAGING && !IS_ALLOWED_STAGING_HOST) {
-    throw new Error('Daymark TEST build is blocked on this origin. Open the approved staging Cloudflare URL.');
+    throw new Error('Daymark TEST build is blocked on this origin. Open the approved Cloudflare Test URL.');
   }
 }

@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest';
 import {recommendFocus,regionOf,splitOf} from './workoutFocus';
-import {initialExercises} from './demo';
+import {initialExercises} from './exerciseCatalog';
 test('exercise maps to push split',()=>{
  const bench=initialExercises.find(e=>e.id==='flat_dumbbell_bench_press')!;
  expect(splitOf(bench)).toBe('push');expect(regionOf(bench)).toContain('chest');
