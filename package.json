@@ -1,16 +1,37 @@
 {
-  "name": "daymark-staging-qa",
-  "version": "0.8.8-test",
+  "name": "daymark-fitness",
+  "version": "0.8.9-test",
   "private": true,
   "type": "module",
-  "description": "Daymark TEST staging QA application - no production deployment",
   "scripts": {
-    "dev": "node scripts/serve.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "build": "node scripts/build.mjs",
-    "build:staging": "node scripts/build.mjs",
-    "preview": "node scripts/serve.mjs --dist",
-    "check": "npm test && npm run build:staging"
+    "dev": "vite --mode staging --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build --mode staging",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run --mode production",
+    "build:staging": "tsc --noEmit && vite build --mode staging",
+    "check:source": "node scripts/check-source.mjs",
+    "build:production": "tsc --noEmit && vite build --mode production",
+    "test:staging": "vitest run --mode staging",
+    "check:staging": "node scripts/verify-staging.mjs"
   },
-  "engines": {"node": ">=18"}
+  "dependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "date-fns": "^4.1.0",
+    "dexie": "^4.0.11",
+    "dexie-react-hooks": "^1.1.7",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.15.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vite-plugin-pwa": "^0.21.1",
+    "vitest": "^2.1.8",
+    "fake-indexeddb": "^6.0.1"
+  }
 }
