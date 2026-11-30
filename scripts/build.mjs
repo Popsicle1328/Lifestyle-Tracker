@@ -1,0 +1,10 @@
+import {cp, mkdir, rm, copyFile, readdir, readFile} from 'node:fs/promises';
+import {resolve, join} from 'node:path';
+const root=resolve(import.meta.dirname,'..'), dist=join(root,'dist');
+await rm(dist,{recursive:true,force:true}); await mkdir(dist,{recursive:true});
+for(const file of ['index.html']) await copyFile(join(root,file),join(dist,file));
+await cp(join(root,'src'),join(dist,'src'),{recursive:true});
+await cp(join(root,'public'),dist,{recursive:true});
+const html=await readFile(join(dist,'index.html'),'utf8');
+if(!html.includes('Daymark TEST')||!html.includes('./src/app.js'))throw Error('invalid staging entry');
+console.log('Daymark TEST staging build complete:',(await readdir(dist)).join(', '));

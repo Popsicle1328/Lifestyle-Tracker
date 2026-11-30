@@ -1,0 +1,20 @@
+export const pad=n=>String(n).padStart(2,'0');
+export const dateKey=(dt=new Date())=>{const d=new Date(dt);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+export const parseDay=(key)=>{if(!/^\d{4}-\d\d-\d\d$/.test(key||''))throw Error('Invalid date');const [y,m,d]=key.split('-').map(Number),val=new Date(y,m-1,d,12);if(dateKey(val)!==key)throw Error('Invalid date');return val};
+export const shiftDay=(key,n)=>{const d=parseDay(key);d.setDate(d.getDate()+n);return dateKey(d)};
+export const activeSkinNight=(dt=new Date())=>{const d=new Date(dt);if(d.getHours()<4)d.setDate(d.getDate()-1);return dateKey(d)};
+export function monthCells(year,month){const first=new Date(year,month,1,12),padDays=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate(),count=Math.ceil((padDays+days)/7)*7;return Array.from({length:count},(_,i)=>{const d=new Date(year,month,1-padDays+i,12);return {key:dateKey(d),day:d.getDate(),inMonth:d.getMonth()===month&&d.getFullYear()===year};})}
+export const mins=(a,b)=>a&&b?Math.max(0,Math.round((new Date(b)-new Date(a))/60000)):0;
+export const hours=m=>`${Math.floor(Math.max(0,m)/60)}h ${pad(Math.max(0,m)%60)}m`;
+export const adjusted=m=>Math.max(0,m-45);
+export const sleepBand=m=>m>600?'bad':m>540?'warn':m>=480?'good':m>=435?'warn':'bad';
+export const avg=nums=>nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:0;
+export const escapeHTML=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+export const formatDate=(key,options={day:'numeric',month:'short',year:'numeric'})=>parseDay(key).toLocaleDateString('en-IN',options);
+export const inputLocal=(date)=>{const d=new Date(date);return `${dateKey(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+export const uid=()=>globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2);
+export const foodTotals=(rows,key)=>rows.filter(r=>r.day===key&&r.type==='food').reduce((a,r)=>({calories:a.calories+(+r.calories||0),protein:a.protein+(+r.protein||0)}),{calories:0,protein:0});
+export const waterTotal=(rows,key)=>rows.filter(r=>r.day===key&&r.type==='water').reduce((sum,r)=>sum+(+r.ml||0),0);
+export const completedMonth=(rows,year,month)=>rows.filter(k=>{const d=parseDay(k);return d.getFullYear()===year&&d.getMonth()===month}).length;
+export const sleepRows=(rows,days=14,today=dateKey())=>Array.from({length:days},(_,i)=>{const key=shiftDay(today,i-days+1);const found=rows.filter(r=>r.wake&&dateKey(r.wake)===key).sort((a,b)=>String(b.wake).localeCompare(String(a.wake)))[0];return {key,minutes:found?mins(found.bed,found.wake):null,entry:found}});
+export const recentWorkout=(rows,exercise)=>rows.filter(r=>r.exercise===exercise).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
