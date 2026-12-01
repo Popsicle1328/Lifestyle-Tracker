@@ -1,18 +1,19 @@
 {
   "name": "daymark-fitness",
-  "version": "0.8.9-test",
+  "version": "0.9.0-test",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite --mode staging --host 0.0.0.0",
     "build": "tsc --noEmit && vite build --mode staging",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "vitest run --mode production",
+    "test": "vitest run --mode staging",
     "build:staging": "tsc --noEmit && vite build --mode staging",
     "check:source": "node scripts/check-source.mjs",
-    "build:production": "tsc --noEmit && vite build --mode production",
     "test:staging": "vitest run --mode staging",
-    "check:staging": "node scripts/verify-staging.mjs"
+    "check:staging": "node scripts/verify-staging.mjs",
+    "check:artifact": "node scripts/verify-built-artifact.mjs",
+    "check:live": "node scripts/verify-live-version.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.7.0",
