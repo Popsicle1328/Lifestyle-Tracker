@@ -9,3 +9,5 @@ Included changes: environment-gated demo records (90 sleep nights, 45 workout se
 This package **does not** yet implement Google account login, Drive sync, reliable unattended off-site backups, or the UI cleanup. Their development proposals are recorded in `DATA_SAFETY_AND_SYNC_DESIGN.md`.
 
 Validation in the authoring environment: all 40 TS/TSX source files parsed successfully, no missing relative imports, synthetic fixture IDs and references checked, 6 data category counts verified, ZIP integrity checked. npm dependency installation was unavailable, so the full React/Vite build and browser integration tests must pass in GitHub Actions/Cloudflare before treating staging as verified.
+
+Staging deployment verification — December 1, 2026
