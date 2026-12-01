@@ -1,0 +1,142 @@
+/* Daymark TEST 0.8.9: changes are additive over the real 0.8.6 source. */
+.daymark-test-banner{padding:9px 18px;text-align:center;background:#dfd0ff;border-bottom:1px solid #beaff4;color:#423568;font-size:11px;font-weight:900;letter-spacing:.06em}
+html[data-theme='dark'] .daymark-test-banner{background:#39284d;color:#eee1ff;border-color:#76568c}
+
+/* Home: the good inner card IS the outer card now. No double wrapper, no bubbles. */
+.today-view .overview-hero-card.overview-unified{
+ display:block;position:relative;isolation:isolate;overflow:hidden;width:100%;padding:clamp(18px,3vw,31px);
+ margin:0 0 24px;border:1px solid #dcdff2;border-radius:23px;
+ background:linear-gradient(125deg,#f7f3ff 0%,#eeeffd 48%,#e7f5fc 100%);
+ box-shadow:0 12px 34px rgba(59,72,130,.07);
+}
+.today-view .overview-hero-card.overview-unified::before{width:220px;height:220px;right:-125px;left:auto;top:-110px;bottom:auto;background:radial-gradient(circle,rgba(177,165,248,.25),transparent 68%);pointer-events:none}
+.today-view .overview-unified .overview-hero-copy{max-width:100%;gap:0;align-items:flex-start}
+.today-view .overview-unified .overview-hero-copy h1{font-size:clamp(28px,4vw,38px);line-height:1.12;margin:2px 0 9px;letter-spacing:-.9px}
+.today-view .overview-unified .overview-hero-copy p{max-width:65ch;margin:0 0 15px}
+.today-view .overview-unified .overview-hero-copy time{background:#fff;border:1px solid #deddf4;gap:9px;padding:9px 14px;color:#59577c;box-shadow:0 3px 10px rgba(83,79,141,.04)}
+.today-view .overview-unified .overview-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;width:100%;min-width:0;position:relative;z-index:1;margin-top:21px}
+.today-view .overview-unified .overview-metric{min-width:0;text-align:left;display:flex;flex-direction:column;align-items:flex-start;min-height:154px;padding:17px;border:1px solid #e0e2ee;border-radius:16px;background:rgba(255,255,255,.87);box-shadow:none;transition:border-color .2s ease,transform .2s ease}
+.today-view .overview-unified .overview-metric:hover{border-color:#b9b1e5;transform:translateY(-2px)}
+.today-view .overview-unified .overview-metric.skincare .today-metric-icon{color:#9266ca;background:#f5e9fc}
+.today-view .overview-unified .overview-metric strong{line-height:1.15}
+.today-view .overview-extra-stats{display:flex;flex-wrap:wrap;gap:9px 18px;position:relative;z-index:1;margin-top:16px;font-size:10.5px;color:#75768e;font-weight:700}
+.today-view .overview-extra-stats span{display:inline-flex;align-items:center;gap:7px}
+.today-view .overview-extra-stats span::before{content:"";width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:#ad9fdf}
+html[data-theme='dark'] .today-view .overview-unified{background:linear-gradient(122deg,#24283f,#202f45 55%,#1e3848)!important;border-color:#3f4a65!important}
+html[data-theme='dark'] .today-view .overview-unified .overview-metric{background:#1c2a3b!important;border-color:#3b4862!important;color:#dce7f4!important}
+html[data-theme='dark'] .today-view .overview-unified .overview-hero-copy time{background:#2a354b!important;color:#e0e7f6!important;border-color:#4c5c74!important}
+html[data-theme='dark'] .today-view .overview-extra-stats{color:#b9c7d8}
+
+/* Workout / Nutrition: same card height, padding and rhythm as Sleep. Artwork top-right only. */
+.workout-page>.page-heading.section-hero,.nutrition-page>.page-heading.section-hero{
+ width:100%;min-height:264px;margin:0 0 18px;padding:27px 31px;
+ display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+ gap:12px;border-radius:19px;box-sizing:border-box;overflow:hidden;position:relative;
+}
+.workout-page>.page-heading.section-hero::after,.nutrition-page>.page-heading.section-hero::after{display:none!important}
+.workout-page>.page-heading.section-hero .section-hero-copy,.nutrition-page>.page-heading.section-hero .section-hero-copy{position:relative;z-index:2;width:75%;max-width:75%;min-width:0;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:3px}
+.workout-page>.page-heading.section-hero h1,.nutrition-page>.page-heading.section-hero h1{font-size:clamp(29px,3.2vw,36px);line-height:1.13;letter-spacing:-.7px;margin:6px 0 7px;max-width:24ch}
+.workout-page>.page-heading.section-hero p,.nutrition-page>.page-heading.section-hero p{font-size:12px;line-height:1.48;max-width:42ch}
+.workout-page>.page-heading.section-hero .section-hero-art,.nutrition-page>.page-heading.section-hero .section-hero-art{
+ position:absolute!important;top:21px!important;right:24px!important;bottom:auto!important;left:auto!important;
+ display:flex!important;align-items:center;justify-content:center;min-width:0!important;min-height:0!important;width:106px;height:106px;
+ pointer-events:none;opacity:.77;transform:none!important;
+}
+.workout-page>.page-heading.section-hero .workout-hero-art svg{width:87px;height:87px;color:#a4509e!important;opacity:1;filter:drop-shadow(0 8px 15px rgba(111,69,149,.12))}
+.nutrition-page>.page-heading.section-hero{background:linear-gradient(125deg,#e5f7ed,#eaf8f3 60%,#eef6fc);border-color:#cdeadd}
+.nutrition-page>.page-heading.section-hero .nutrition-hero-art{width:126px;height:118px;right:22px!important;top:19px!important}
+.nutrition-hero-art .nutrition-outline{position:absolute;display:flex;align-items:center;justify-content:center;color:#277d6f;border:1px solid rgba(81,161,136,.23);border-radius:14px;background:rgba(255,255,255,.62)}
+.nutrition-hero-art .nutrition-outline.main{top:0;right:25px;width:68px;height:68px}
+.nutrition-hero-art .nutrition-outline.leaf{bottom:3px;left:0;width:45px;height:45px}
+.nutrition-hero-art .nutrition-outline.water{bottom:6px;right:0;width:46px;height:46px}
+html[data-theme='dark'] .nutrition-page>.page-heading.section-hero{background:linear-gradient(124deg,#203e38,#2c4441 55%,#243b51)!important;border-color:#48635e!important}
+html[data-theme='dark'] .nutrition-hero-art .nutrition-outline{background:#2b4a47;border-color:#55796f;color:#9be1cb}
+html[data-theme='dark'] .workout-page>.page-heading.section-hero .workout-hero-art svg{color:#e9a5d8!important}
+
+/* Skincare: a new calm lilac / rose module, no negativity for unmarked dates. */
+.skincare-page{--care-accent:#8462ca;--care-ink:#403b62;--care-muted:#79768f;--care-line:#e8e2f4;--care-gray:#f0f1f6;display:flex;flex-direction:column;gap:18px;min-width:0}
+.skincare-hero{display:flex;align-items:center;position:relative;overflow:hidden;min-height:264px;border:1px solid #e9dff7;border-radius:19px;padding:30px 32px;background:linear-gradient(115deg,#f0e9ff,#f7eafa 58%,#fde8ee);box-shadow:0 10px 30px rgba(122,90,162,.055)}
+.skincare-hero-copy{width:75%;max-width:620px;position:relative;z-index:1}
+.skincare-kicker,.skincare-micro{font-size:10px;font-weight:850;letter-spacing:1.5px;color:#8b72be;display:flex;align-items:center;gap:7px}
+.skincare-hero h1{font-size:clamp(29px,3.2vw,36px);letter-spacing:-.8px;line-height:1.12;margin:12px 0 9px;color:#443c65}
+.skincare-hero h1 em{color:#8962ca;font-style:normal}
+.skincare-hero p{font-size:12px;line-height:1.6;color:#81768f;max-width:390px;margin-bottom:18px}
+.skincare-hero-label{display:inline-flex;align-items:center;gap:7px;border:1px solid #e5d8f7;background:#fff9ff;padding:9px 13px;border-radius:11px;font-size:11px;font-weight:850;color:#815ebc}
+.skincare-hero-icon{position:absolute;right:41px;top:24px;display:flex;align-items:center;justify-content:center;width:101px;height:101px;color:#9c7ac8;opacity:.68}
+.skincare-summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,.75fr);gap:15px}
+.skincare-checkin,.skincare-month-count,.skincare-calendar-panel{background:#fff;border:1px solid var(--care-line);border-radius:18px;padding:23px;box-shadow:0 6px 20px rgba(75,65,120,.035);min-width:0}
+.skincare-checkin h2,.skincare-calendar-head h2{font-size:21px;line-height:1.2;margin:10px 0 8px;color:var(--care-ink);letter-spacing:-.4px}
+.skincare-checkin p,.skincare-month-count p,.skincare-calendar-head p{font-size:11.5px;color:var(--care-muted);line-height:1.55;max-width:55ch}
+.skincare-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 17px;margin-top:16px;border-radius:11px;border:1px solid transparent;background:#8767d0;color:#fff;font-weight:850;font-size:12px;box-shadow:0 8px 17px rgba(115,82,194,.13)}
+.skincare-toggle.remove{background:#f6f1ff;color:#7152ac;border-color:#dcd0f4;box-shadow:none}
+.skincare-big-count{font-family:Outfit,system-ui,sans-serif;font-size:41px;line-height:1.2;font-weight:850;color:#7655b7;margin:13px 0 11px;display:flex;align-items:baseline;gap:10px}
+.skincare-big-count small{font-size:11px;color:#77738f;font-weight:700}
+.skincare-calendar-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:21px;flex-wrap:wrap}
+.skincare-calendar-nav{display:flex;gap:10px;align-items:center;justify-content:center}
+.skincare-calendar-nav strong{color:var(--care-ink);font-size:12px;min-width:114px;text-align:center}
+.skincare-calendar-nav button{width:35px;height:35px;border:1px solid #e9e3f1;border-radius:10px;background:#f8f7fb;color:#726a8d;display:grid;place-items:center}
+.skincare-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.skincare-weekday{text-align:center;font-size:10px;font-weight:850;color:#9693a5;padding:7px 0}
+.skincare-day{position:relative;min-width:0;min-height:68px;background:#f0f1f5;border:1px solid #e8e9ee;border-radius:12px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:11px;color:#77788b;font-size:13px;font-weight:850;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.skincare-day svg{align-self:flex-end}
+.skincare-day:disabled{opacity:.42;cursor:default}
+.skincare-day.outside{background:#f6f6f8}
+.skincare-day.done{background:#8567cc;border-color:#7e62c0;color:#fff;box-shadow:0 4px 12px rgba(123,93,200,.12)}
+.skincare-day.current:not(.done){border-style:dashed;border-color:#b4b0c6}
+.skincare-day.selected{outline:2px solid #ab90eb;outline-offset:2px}
+.skincare-day:hover:not(:disabled){transform:translateY(-1px);border-color:#a18fca}
+.skincare-legend{display:flex;align-items:center;gap:19px;flex-wrap:wrap;margin-top:19px;font-size:11px;color:#777388;font-weight:750}
+.skincare-legend span{display:flex;align-items:center;gap:8px}
+.skincare-legend i{display:inline-block;width:13px;height:13px;border-radius:4px;border:1px solid #e4e5ec}
+.skincare-legend-gray{background:#f0f1f5}.skincare-legend-done{background:#8567cc;border-color:#7e62c0!important}
+.section-skincare .nav-item.active{background:#f1eafd;color:#805dc2}
+.section-skincare .mobile-bottom button.selected{color:#805dc2}
+html[data-theme='dark'] .skincare-page{--care-ink:#ece5ff;--care-muted:#b9b4cb;--care-line:#46516a;--care-gray:#2a3446}
+html[data-theme='dark'] .skincare-hero{background:linear-gradient(120deg,#332c49,#3a2c46 57%,#473043);border-color:#624d73}
+html[data-theme='dark'] .skincare-hero h1{color:#f5edff}
+html[data-theme='dark'] .skincare-hero h1 em{color:#d7aafd}
+html[data-theme='dark'] .skincare-hero p,html[data-theme='dark'] .skincare-checkin p,html[data-theme='dark'] .skincare-calendar-head p,html[data-theme='dark'] .skincare-month-count p{color:#c9bedb}
+html[data-theme='dark'] .skincare-hero-label{background:#48375d;border-color:#725b86;color:#edd6ff}
+html[data-theme='dark'] .skincare-checkin,html[data-theme='dark'] .skincare-month-count,html[data-theme='dark'] .skincare-calendar-panel{background:#1b273a;border-color:#45516c}
+html[data-theme='dark'] .skincare-day{background:#30384a;border-color:#40485c;color:#d0d5e5}
+html[data-theme='dark'] .skincare-day.outside{background:#242d40}
+html[data-theme='dark'] .skincare-day.done{background:#8160bc;border-color:#9979d8;color:white}
+html[data-theme='dark'] .skincare-legend-gray{background:#30384a;border-color:#40485c}
+html[data-theme='dark'] .skincare-calendar-nav button{background:#30384a;border-color:#515571;color:#d4d3e8}
+html[data-theme='dark'] .skincare-big-count{color:#d7b5ff}
+html[data-theme='dark'] .skincare-big-count small{color:#c6bfd8}
+html[data-theme='dark'] .section-skincare .nav-item.active,html[data-theme='dark'] .section-skincare .mobile-bottom button.selected{background:#413150!important;color:#ddbaff!important}
+
+@media(max-width:1000px){
+ .today-view .overview-unified .overview-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+}
+@media(max-width:700px){
+ .workout-page>.page-heading.section-hero,.nutrition-page>.page-heading.section-hero{min-height:264px;padding:23px 20px;flex-direction:row}
+ .workout-page>.page-heading.section-hero .section-hero-copy,.nutrition-page>.page-heading.section-hero .section-hero-copy{max-width:83%;width:83%}
+ .workout-page>.page-heading.section-hero .section-hero-art,.nutrition-page>.page-heading.section-hero .section-hero-art{top:18px!important;right:17px!important;opacity:.44;transform:scale(.78)!important;transform-origin:top right}
+ .skincare-hero{padding:23px 20px;min-height:264px}
+ .skincare-hero-copy{width:86%}
+ .skincare-hero-icon{right:16px;top:19px;opacity:.3}
+ .skincare-summary{grid-template-columns:1fr}
+ .skincare-calendar-grid{gap:5px}
+ .skincare-day{min-height:57px;padding:9px;border-radius:9px;font-size:12px}
+ .app-shell>.mobile-bottom button{flex:1 1 16.666%;min-width:0;max-width:none;font-size:10px;padding-left:1px;padding-right:1px}
+ .app-shell>.mobile-bottom button small{font-size:9px;letter-spacing:0}
+}
+@media(max-width:420px){
+ .today-view .overview-unified{padding:17px 13px!important}
+ .today-view .overview-unified .overview-card-grid{gap:8px}
+ .today-view .overview-unified .overview-metric{padding:12px 10px;min-height:145px}
+ .today-view .overview-unified .overview-metric strong{font-size:20px}
+ .today-view .overview-unified .overview-hero-copy time{font-size:10.5px}
+ .skincare-checkin,.skincare-month-count,.skincare-calendar-panel{padding:16px}
+ .skincare-day{min-height:47px;padding:7px;font-size:11px}
+ .skincare-day svg{width:11px;height:11px}
+ .skincare-calendar-nav{width:100%;justify-content:space-between}
+}
+@media(prefers-reduced-motion:reduce){.skincare-day,.today-view .overview-unified .overview-metric{transition:none}}
+
+/* Staging version is always legible on phones; the two-line badge is a deployment fingerprint. */
+.daymark-test-banner{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:8px 10px!important;text-align:center!important;line-height:1.35!important}
+.daymark-test-banner span:first-child{font-weight:850;letter-spacing:.04em;font-size:11px}
+.daymark-test-banner span:last-child{font-size:9px;letter-spacing:.05em}

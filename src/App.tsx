@@ -237,11 +237,11 @@ function App(){
     <div className="sidebar-section-label inner">TRACKERS</div>{moduleList.map(([id,name,icon])=><button key={id} className={'nav-item '+(tab===id?'active':'')+(id==='study'?' muted':'')} onClick={()=>nav(id)}>{icon}<span>{name}</span>{id==='study'?<Lock size={13} className="lock-icon"/>:<span className="active-indicator"/>}</button>)}</nav>
    <div className="sidebar-bottom"><button className={'nav-item '+(tab==='settings'?'active':'')} onClick={()=>nav('settings')}><Settings2 size={19}/> Settings & backup</button>
     <button className="theme-control" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='light'?<Moon size={17}/>:<Sunrise size={17}/>} {theme==='light'?'Switch to dark mode':'Switch to light mode'}</button>
-    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>{IS_STAGING?'Daymark TEST':'Daymark'} v0.8.9 · Sleep / Workout / Nutrition / Skincare</small>
+    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>{IS_STAGING?'Daymark TEST':'Daymark'} v0.9.0 · Sleep / Workout / Nutrition / Skincare</small>
    </div></aside>
   <main className="main"><header className="topbar"><button aria-label="Toggle navigation" className="hamburger" onClick={()=>setShowMobileMenu(v=>!v)}><Menu size={22}/></button>
    <div className="breadcrumbs">DAYMARK <span>/</span> {displayTitle.toUpperCase()}</div><div className="header-right"><button className="header-theme" aria-label="Toggle dark mode" title="Change theme" onClick={()=>setTheme(t=>t==='light'?'dark':'light')}>{theme==='light'?<Moon size={18}/>:<Sunrise size={18}/>}</button><Pill tone="green"><span className="tiny-dot"/> Local-first</Pill><div className="avatar">D</div></div></header>
-   {IS_STAGING&&<div className="daymark-test-banner" role="status">DAYMARK TEST · isolated records · staging v0.8.9 — not your release app</div>}
+   {IS_STAGING&&<div className="daymark-test-banner" role="status"><span>DAYMARK TEST · v{__DAYMARK_VERSION__} · build {__DAYMARK_BUILD_SHA__} · RELEASE BASELINE v0.8.6</span><span>ISOLATED TEST DATA — NOT YOUR RELEASE APP</span></div>}
    {!ready?<div className="loading">Opening your journal...</div>:<div className="content">
     {tab==='overview'&&<TodayDashboard sleep={records} sleepPrefs={prefs} onOpen={nav}/>}
     {tab==='workout'&&<WorkoutBoundary onSettings={()=>nav('settings')}><WorkoutTracker notify={notify}/></WorkoutBoundary>}
