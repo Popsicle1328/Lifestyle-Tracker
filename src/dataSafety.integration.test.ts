@@ -27,6 +27,7 @@ describe('Daymark production data protection',()=>{
   expect(await db.cardioIntervals.count()).toBe(0);
   expect(await db.foodLogs.count()).toBe(0);
   expect(await db.waterLogs.count()).toBe(0);
+  expect(await db.skincare.count()).toBe(0);
   expect(await db.exercises.count()).toBeGreaterThan(0);
   expect(await db.foods.count()).toBeGreaterThan(0);
  });

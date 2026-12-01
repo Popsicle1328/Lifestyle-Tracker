@@ -1,6 +1,6 @@
 import Dexie,{type EntityTable} from 'dexie';
 import {z} from 'zod';
-import {DEFAULT_PREFS,type Preferences,type SleepRecord,type ExerciseDefinition,type WorkoutSession,type WorkoutSet,type CardioInterval,type AppMeta,type FoodDefinition,type FoodLog,type WaterLog,type NutritionPrefs,DEFAULT_NUTRITION_PREFS} from './models';
+import {DEFAULT_PREFS,type Preferences,type SleepRecord,type ExerciseDefinition,type WorkoutSession,type WorkoutSet,type CardioInterval,type AppMeta,type FoodDefinition,type FoodLog,type WaterLog,type SkincareNight,type NutritionPrefs,DEFAULT_NUTRITION_PREFS} from './models';
 import {checkInterval} from './logic';
 import {initialExercises} from './exerciseCatalog';
 import {makeStarterFoods,NEW_BRANDED_FOOD_IDS} from './foodCatalog';
@@ -9,11 +9,12 @@ class DaymarkDB extends Dexie {
  sleep!:EntityTable<SleepRecord,'id'>;preferences!:EntityTable<Preferences,'id'>;
  exercises!:EntityTable<ExerciseDefinition,'id'>;workoutSessions!:EntityTable<WorkoutSession,'id'>;
  workoutSets!:EntityTable<WorkoutSet,'id'>;cardioIntervals!:EntityTable<CardioInterval,'id'>;appMeta!:EntityTable<AppMeta,'id'>;
- foods!:EntityTable<FoodDefinition,'id'>;foodLogs!:EntityTable<FoodLog,'id'>;waterLogs!:EntityTable<WaterLog,'id'>;nutritionPrefs!:EntityTable<NutritionPrefs,'id'>;
+ foods!:EntityTable<FoodDefinition,'id'>;foodLogs!:EntityTable<FoodLog,'id'>;waterLogs!:EntityTable<WaterLog,'id'>;nutritionPrefs!:EntityTable<NutritionPrefs,'id'>;skincare!:EntityTable<SkincareNight,'date'>;
  constructor(){assertStagingIsolation();super(DB_NAME);
   this.version(1).stores({sleep:'id,&sleepDate,bedtime,wakeup,updatedAt',preferences:'id'});
   this.version(2).stores({sleep:'id,&sleepDate,bedtime,wakeup,updatedAt',preferences:'id',exercises:'id,name,category',workoutSessions:'id,date,startedAt,status',workoutSets:'id,sessionId,exerciseId,completedAt',cardioIntervals:'id,sessionId',appMeta:'id'});
   this.version(3).stores({sleep:'id,&sleepDate,bedtime,wakeup,updatedAt',preferences:'id',exercises:'id,name,category',workoutSessions:'id,date,startedAt,status',workoutSets:'id,sessionId,exerciseId,completedAt',cardioIntervals:'id,sessionId',appMeta:'id',foods:'id,name',foodLogs:'id,date,foodId,at',waterLogs:'id,date,at',nutritionPrefs:'id'});
+  this.version(4).stores({sleep:'id,&sleepDate,bedtime,wakeup,updatedAt',preferences:'id',exercises:'id,name,category',workoutSessions:'id,date,startedAt,status',workoutSets:'id,sessionId,exerciseId,completedAt',cardioIntervals:'id,sessionId',appMeta:'id',foods:'id,name',foodLogs:'id,date,foodId,at',waterLogs:'id,date,at',nutritionPrefs:'id',skincare:'date,completedAt'});
  }
 }
 export const db=new DaymarkDB();
@@ -72,13 +73,15 @@ const nutritionPrefSchema=z.object({id:z.literal('main'),calorieTarget:nutrient.
 const backupV1=z.object({app:z.literal('daymark'),schemaVersion:z.literal(1),exportedAt:z.string(),preferences:prefSchema,sleep:z.array(sleepSchema)});
 const backupV2=z.object({app:z.literal('daymark'),schemaVersion:z.literal(2),exportedAt:z.string(),preferences:prefSchema,sleep:z.array(sleepSchema),exercises:z.array(exerciseSchema),workoutSessions:z.array(sessionSchema),workoutSets:z.array(setSchema),cardioIntervals:z.array(cardioSchema)});
 const backupV3=backupV2.omit({schemaVersion:true}).extend({schemaVersion:z.literal(3),foods:z.array(foodSchema),foodLogs:z.array(foodLogSchema),waterLogs:z.array(waterLogSchema),nutritionPrefs:nutritionPrefSchema});
+const skincareSchema=z.object({date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),completedAt:z.string().datetime({offset:true})});
+const backupV4=backupV3.omit({schemaVersion:true}).extend({schemaVersion:z.literal(4),skincare:z.array(skincareSchema)});
 /** Transactionally consistent backup of all data tables. */
 export async function makeBackup(){
- return db.transaction('r',[db.sleep,db.preferences,db.exercises,db.workoutSessions,db.workoutSets,db.cardioIntervals,db.foods,db.foodLogs,db.waterLogs,db.nutritionPrefs],async()=>({
-  environment:IS_STAGING?'staging' as const:'production' as const,app:'daymark' as const,schemaVersion:3 as const,exportedAt:new Date().toISOString(),
+ return db.transaction('r',[db.sleep,db.preferences,db.exercises,db.workoutSessions,db.workoutSets,db.cardioIntervals,db.foods,db.foodLogs,db.waterLogs,db.nutritionPrefs,db.skincare],async()=>({
+  environment:IS_STAGING?'staging' as const:'production' as const,app:'daymark' as const,schemaVersion:4 as const,exportedAt:new Date().toISOString(),
   preferences:await getPrefs(),sleep:await db.sleep.toArray(),exercises:await db.exercises.toArray(),
   workoutSessions:await db.workoutSessions.toArray(),workoutSets:await db.workoutSets.toArray(),cardioIntervals:await db.cardioIntervals.toArray(),
-  foods:await db.foods.toArray(),foodLogs:await db.foodLogs.toArray(),waterLogs:await db.waterLogs.toArray(),nutritionPrefs:await getNutritionPrefs()
+  foods:await db.foods.toArray(),foodLogs:await db.foodLogs.toArray(),waterLogs:await db.waterLogs.toArray(),nutritionPrefs:await getNutritionPrefs(),skincare:await db.skincare.toArray()
  }));
 }
 /** Safe merge-only restore. Existing IDs are never overwritten, and nothing is cleared. */
@@ -87,18 +90,19 @@ export async function restoreBackup(input:unknown){
  const incomingEnv=(input as {environment?:string}).environment;
  if(IS_STAGING&&incomingEnv!=='staging')throw Error('Only a Daymark TEST backup can be imported in the Test app.');
  if(!IS_STAGING&&incomingEnv==='staging')throw Error('A backup from the Test app cannot be imported here.');
- const parsed=z.union([backupV3,backupV2,backupV1]).parse(input);
+ const parsed=z.union([backupV4,backupV3,backupV2,backupV1]).parse(input);
  if(new Set(parsed.sleep.map(r=>r.sleepDate)).size!==parsed.sleep.length)throw Error('Backup has duplicate sleep dates.');
  for(const r of parsed.sleep)if(r.wakeup)checkInterval(r.bedtime,r.wakeup);
  const sessions=parsed.schemaVersion===1?[]:parsed.workoutSessions;
  const sets=parsed.schemaVersion===1?[]:parsed.workoutSets;
  const cardio=parsed.schemaVersion===1?[]:parsed.cardioIntervals;
  const exercises=parsed.schemaVersion===1?initialExercises:parsed.exercises;
- const foods=parsed.schemaVersion===3?parsed.foods:[];
- const foodLogs=parsed.schemaVersion===3?parsed.foodLogs:[];
- const waterLogs=parsed.schemaVersion===3?parsed.waterLogs:[];
+ const foods=(parsed.schemaVersion===3||parsed.schemaVersion===4)?parsed.foods:[];
+ const foodLogs=(parsed.schemaVersion===3||parsed.schemaVersion===4)?parsed.foodLogs:[];
+ const waterLogs=(parsed.schemaVersion===3||parsed.schemaVersion===4)?parsed.waterLogs:[];
+ const skincare=parsed.schemaVersion===4?parsed.skincare:[];
  const unique=(ids:string[])=>ids.length===new Set(ids).size;
- if(![parsed.sleep.map(r=>r.id),sessions.map(s=>s.id),sets.map(s=>s.id),exercises.map(e=>e.id),foodLogs.map(f=>f.id),waterLogs.map(w=>w.id)].every(unique))throw Error('Duplicate backup IDs.');
+ if(![parsed.sleep.map(r=>r.id),sessions.map(s=>s.id),sets.map(s=>s.id),exercises.map(e=>e.id),foodLogs.map(f=>f.id),waterLogs.map(w=>w.id),skincare.map(s=>s.date)].every(unique))throw Error('Duplicate backup IDs.');
  const existingSessions=new Set((await db.workoutSessions.toArray()).map(x=>x.id));
  const existingExercises=new Set((await db.exercises.toArray()).map(x=>x.id));
  const existingFoods=new Set((await db.foods.toArray()).map(x=>x.id));
@@ -107,7 +111,7 @@ export async function restoreBackup(input:unknown){
  const foodIds=new Set([...existingFoods,...foods.map(f=>f.id)]);
  if(sets.some(s=>!sessionIds.has(s.sessionId)||!exerciseIds.has(s.exerciseId))||cardio.some(c=>!sessionIds.has(c.sessionId))||foodLogs.some(f=>!foodIds.has(f.foodId)))throw Error('Backup has orphan records.');
  let addedSleep=0;let addedSessions=0;
- await db.transaction('rw',[db.sleep,db.preferences,db.exercises,db.workoutSessions,db.workoutSets,db.cardioIntervals,db.foods,db.foodLogs,db.waterLogs,db.nutritionPrefs],async()=>{
+ await db.transaction('rw',[db.sleep,db.preferences,db.exercises,db.workoutSessions,db.workoutSets,db.cardioIntervals,db.foods,db.foodLogs,db.waterLogs,db.nutritionPrefs,db.skincare],async()=>{
   // The merge guard does not remove or modify any existing record.
   const merge=async(table:any,rows:{id:string}[])=>{
    const ids=new Set((await table.toArray() as {id:string}[]).map(x=>x.id));
@@ -127,8 +131,9 @@ export async function restoreBackup(input:unknown){
   await merge(db.cardioIntervals,cardio);
   await merge(db.foodLogs,foodLogs);
   await merge(db.waterLogs,waterLogs);
+  for(const entry of skincare)if(!await db.skincare.get(entry.date))await db.skincare.add(entry);
   if(!await db.preferences.get('main'))await db.preferences.put(parsed.preferences);
-  if(parsed.schemaVersion===3&&!await db.nutritionPrefs.get('main'))await db.nutritionPrefs.put(parsed.nutritionPrefs);
+  if((parsed.schemaVersion===3||parsed.schemaVersion===4)&&!await db.nutritionPrefs.get('main'))await db.nutritionPrefs.put(parsed.nutritionPrefs);
  });
  return {sleep:addedSleep,sessions:addedSessions};
 }

@@ -223,7 +223,18 @@ export default function WorkoutTracker({notify}:{notify:(message:string)=>void})
  await db.exercises.put(now);beginExerciseEdit();setShowExerciseEditor(false);setFilterRegion('all');setFilterSplit('all');notify(prior?'Exercise and muscle mapping updated':'Exercise added with muscle categories and split');
 }
  return <div className="workout-page">
-  <div className="page-heading section-hero workout-hero"><div className="section-hero-copy"><div className="eyebrow">MOVE WITH PURPOSE</div><h1>Workout tracker<span className="heading-spark">✦</span></h1><p>Log your sets, cardio and training progress.</p><span className="workout-chip"><Dumbbell size={15}/> Your training space</span></div><div className="section-hero-art workout-hero-art" aria-hidden="true"><div className="hero-glyph-ring"/><Dumbbell size={118} strokeWidth={1.6}/></div></div>
+  <section className="page-heading section-hero workout-hero daymark-module-hero" aria-label="Workout tracker introduction">
+   <div className="section-hero-copy daymark-module-hero-copy">
+    <span className="daymark-module-kicker">MOVE WITH PURPOSE</span>
+    <h1>Workout<br/><em>tracker.</em></h1>
+    <p>Log your sets, cardio and training progress. Build consistency over time.</p>
+    <div className="daymark-module-actions">
+     <button type="button" className="daymark-module-button primary" onClick={()=>setPane('session')}><Dumbbell size={16}/> Log a set</button>
+     <button type="button" className="daymark-module-button secondary" onClick={()=>setPane('history')}><CalendarDays size={16}/> View history</button>
+    </div>
+   </div>
+   <div className="daymark-module-art" aria-hidden="true"><span className="daymark-module-orbit outer"/><span className="daymark-module-orbit inner"/><Dumbbell className="daymark-module-glyph" size={84} strokeWidth={1.55}/><span className="daymark-module-spark">✦</span></div>
+  </section>
   <div className="workout-top-stats"><div className="workout-mini-stat"><CalendarDays size={20}/><strong>{uniqueDays}</strong><span>Training days · last 30</span></div><div className="workout-mini-stat"><Dumbbell size={20}/><strong>{recentSets.length}</strong><span>Recorded sets · last 30</span></div><div className="workout-mini-stat"><Dumbbell size={20}/><strong>{recentSessions.length}</strong><span>Completed sessions</span></div><div className="workout-mini-stat"><Flame size={20}/><strong>{latest?`${totalSessionKcal(latest,cardio.filter(c=>c.sessionId===latest.id),sets,exercises)??'—'}`:'—'}</strong><span>Latest session kcal · estimated</span></div></div>
   <div className="workout-tabs">{([['session','Log sets',<Plus size={15}/>],['recommendations','Recommendations',<TrendingUp size={15}/>],['history','History',<CalendarDays size={15}/>],['progress','Progress',<TrendingUp size={15}/>],['muscles','Muscle map',<Activity size={15}/>],['library','Exercises',<BookOpen size={15}/>],['cardio','Cardio',<HeartPulse size={15}/>]] as [Pane,string,React.ReactNode][]).map(([id,label,icon])=><button key={id} onClick={()=>setPane(id)} className={pane===id?'selected':''}>{icon}{label}</button>)}</div>
    {['progress','library'].includes(pane)&&filterControls}

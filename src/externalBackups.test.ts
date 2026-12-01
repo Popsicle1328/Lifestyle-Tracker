@@ -11,6 +11,7 @@ describe('production external backup retention',()=>{
  it('refuses to overwrite recovery data with a truncated database',()=>{
   expect(backupHasRecordRegression({sleep:[1,2,3],workoutSets:[1]},{sleep:[1],workoutSets:[]})).toBe(true);
   expect(backupHasRecordRegression({sleep:[1],workoutSets:[]},{sleep:[1,2],workoutSets:[]})).toBe(false);
+  expect(backupHasRecordRegression({sleep:[],skincare:[{date:'2026-11-30'}]},{sleep:[],skincare:[]})).toBe(true);
  });
  it('never rotates Cloudflare TEST backups',()=>{
   expect(rotatedNames(['daymark-test-2026-11-01.json','notes.json'])).toEqual([]);

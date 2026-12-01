@@ -2,7 +2,7 @@ import {Component,useEffect,useMemo,useRef,useState,type ErrorInfo,type ReactNod
 import {useLiveQuery} from 'dexie-react-hooks';
 import {format,parseISO,subDays,addDays} from 'date-fns';
 import {Area,AreaChart,CartesianGrid,ComposedChart,Line,ReferenceLine,ResponsiveContainer,Tooltip,XAxis,YAxis,Cell,Bar,BarChart} from 'recharts';
-import {Activity,ArrowDownToLine,ArrowLeft,ArrowRight,BedDouble,CalendarDays,Check,ChevronDown,Clock3,CloudOff,Coffee,Download,Dumbbell,Flame,Footprints,Heart,Home,Lock,Menu,Minus,Moon,MoreHorizontal,Plus,RotateCcw,Save,Settings2,ShieldCheck,SlidersHorizontal,Sunrise,Trash2,TrendingUp,Upload,Utensils,Weight,X,ChartNoAxesCombined,Info,FileSpreadsheet,GraduationCap} from 'lucide-react';
+import {Activity,ArrowDownToLine,ArrowLeft,ArrowRight,BedDouble,CalendarDays,Check,ChevronDown,Clock3,CloudOff,Coffee,Download,Dumbbell,Flame,Footprints,Heart,Home,Lock,Menu,Minus,Moon,MoreHorizontal,Plus,RotateCcw,Save,Settings2,ShieldCheck,SlidersHorizontal,Sunrise,Trash2,TrendingUp,Upload,Utensils,Weight,X,ChartNoAxesCombined,Info,FileSpreadsheet,GraduationCap,Sparkles} from 'lucide-react';
 import {db,downloadFile,exportCsv,exportWorkoutCsv,exportNutritionCsv,getPrefs,makeBackup,restoreBackup,savePrefs,upsertSleep,initializeCatalog} from './db';
 import TodayDashboard from './TodayDashboard';
 import NutritionTracker from './Nutrition';
@@ -12,20 +12,21 @@ import SleepInsights from './SleepInsights';
 import {sleepBand} from './sleepPresentation';
 import {paddedDomain,hourTicks,clockCoordinate,sleepGradientStops} from './sleepChartScale';
 import WorkoutTracker from './Workout';
+import SkincareTracker from './Skincare';
 import {activeMinutes} from './workoutLogic';
 import {dateForNight,dateKey,enrich,gradient,lastNDates,localDateTimeToIso,minutesLabel,shortDuration,timeOf,toLocalInput} from './logic';
 import {DEFAULT_PREFS,type EnrichedSleep,type Preferences,type SleepRecord} from './models';
 import StorageSafetyPanel,{beginSafetySnapshots,createSafetySnapshot} from './StorageSafetyPanel';
 import {IS_STAGING} from './stagingConfig';
 
-type Tab='overview'|'sleep'|'settings'|'nutrition'|'workout'|'study';
+type Tab='overview'|'sleep'|'settings'|'nutrition'|'workout'|'skincare'|'study';
 const today=()=>new Date();
 const fmtDate=(d:string,pattern='MMM d')=>format(parseISO(d),pattern);
 function Logo(){return <div className="logo"><div className="logo-mark"><Moon size={19} fill="currentColor" strokeWidth={1.6}/><span>✦</span></div><strong>daymark<span>.</span></strong></div>}
 function Pill({children,tone='neutral'}:{children:React.ReactNode;tone?:'neutral'|'green'|'orange'|'red'|'purple'}){return <span className={'pill '+tone}>{children}</span>}
 function Button({children,onClick,kind='primary',disabled=false,className=''}:{children:React.ReactNode;onClick:()=>void;kind?:'primary'|'soft'|'outline'|'danger';disabled?:boolean;className?:string}){return <button className={'btn '+kind+' '+className} disabled={disabled} onClick={onClick}>{children}</button>}
 function Stat({icon,label,value,sub,tone}:{icon:React.ReactNode;label:string;value:string;sub:string;tone:string}){return <div className="stat"><div className="stat-top"><span className={'stat-icon '+tone}>{icon}</span><span className="stat-label">{label}</span></div><div className="stat-value">{value}</div><div className="stat-sub">{sub}</div></div>}
-const moduleList:[Tab,string,React.ReactNode,string][]=[['sleep','Sleep',<Moon size={19}/>,'Active'],['workout','Workout',<Dumbbell size={19}/>,'Active'],['nutrition','Nutrition & water',<Utensils size={19}/>,'Active'],['study','Study (planned)',<Coffee size={19}/>,'Coming soon']];
+const moduleList:[Tab,string,React.ReactNode,string][]=[['sleep','Sleep',<Moon size={19}/>,'Active'],['workout','Workout',<Dumbbell size={19}/>,'Active'],['nutrition','Nutrition & water',<Utensils size={19}/>,'Active'],['skincare','Skincare',<Sparkles size={19}/>,'Active'],['study','Study (planned)',<Coffee size={19}/>,'Coming soon']];
 /** Prevent errors in one tracker from blanking the entire application.
  * The boundary is read-only: it never alters IndexedDB or application storage.
  */
@@ -229,21 +230,23 @@ function App(){
  }catch(error){notify(error instanceof Error?error.message:'Could not save the time.')}};
  const deleteRecord=async(r:SleepRecord)=>{if(window.confirm(`Delete sleep record for ${r.sleepDate}?`)){await db.sleep.delete(r.id);notify('Sleep record removed.')}};
  const locked=tab==='study';
- const displayTitle=tab==='overview'?'Today':tab==='sleep'?'Sleep':tab==='workout'?'Workout':tab==='nutrition'?'Nutrition':tab==='settings'?'Settings':'Study';
+ const displayTitle=tab==='overview'?'Today':tab==='sleep'?'Sleep':tab==='workout'?'Workout':tab==='nutrition'?'Nutrition':tab==='skincare'?'Skincare':tab==='settings'?'Settings':'Study';
  return <div className={'app-shell section-'+tab}>
   <aside className={'sidebar '+(showMobileMenu?'show':'')}><Logo/><div className="sidebar-section-label">YOUR SPACE</div>
    <nav><button className={'nav-item '+(tab==='overview'?'active':'')} onClick={()=>nav('overview')}><Home size={19}/> Today</button>
     <div className="sidebar-section-label inner">TRACKERS</div>{moduleList.map(([id,name,icon])=><button key={id} className={'nav-item '+(tab===id?'active':'')+(id==='study'?' muted':'')} onClick={()=>nav(id)}>{icon}<span>{name}</span>{id==='study'?<Lock size={13} className="lock-icon"/>:<span className="active-indicator"/>}</button>)}</nav>
    <div className="sidebar-bottom"><button className={'nav-item '+(tab==='settings'?'active':'')} onClick={()=>nav('settings')}><Settings2 size={19}/> Settings & backup</button>
     <button className="theme-control" onClick={()=>setTheme(t=>t==='dark'?'light':'dark')}>{theme==='light'?<Moon size={17}/>:<Sunrise size={17}/>} {theme==='light'?'Switch to dark mode':'Switch to light mode'}</button>
-    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>{IS_STAGING?'Daymark TEST':'Daymark'} v0.8.6 · Sleep / Workout / Nutrition</small>
+    <div className="privacy-card"><ShieldCheck size={20}/><div><strong>Private by nature</strong><span>Stored on your device</span></div></div><small>{IS_STAGING?'Daymark TEST':'Daymark'} v0.9.0 · Sleep / Workout / Nutrition / Skincare</small>
    </div></aside>
   <main className="main"><header className="topbar"><button aria-label="Toggle navigation" className="hamburger" onClick={()=>setShowMobileMenu(v=>!v)}><Menu size={22}/></button>
    <div className="breadcrumbs">DAYMARK <span>/</span> {displayTitle.toUpperCase()}</div><div className="header-right"><button className="header-theme" aria-label="Toggle dark mode" title="Change theme" onClick={()=>setTheme(t=>t==='light'?'dark':'light')}>{theme==='light'?<Moon size={18}/>:<Sunrise size={18}/>}</button><Pill tone="green"><span className="tiny-dot"/> Local-first</Pill><div className="avatar">D</div></div></header>
+
    {!ready?<div className="loading">Opening your journal...</div>:<div className="content">
     {tab==='overview'&&<TodayDashboard sleep={records} sleepPrefs={prefs} onOpen={nav}/>}
     {tab==='workout'&&<WorkoutBoundary onSettings={()=>nav('settings')}><WorkoutTracker notify={notify}/></WorkoutBoundary>}
     {tab==='nutrition'&&<NutritionTracker notify={notify}/>}
+    {tab==='skincare'&&<SkincareTracker notify={notify} cutoffHour={prefs.dayCutoffHour}/>} 
     {tab==='sleep'&&<div className="sleep-page">
      <div className="hero sleep-journal-hero"><div className="hero-copy"><div className="hero-kicker">YOUR SLEEP SPACE</div><h2>Your sleep<br/><em>journal.</em></h2><p>Log your bedtime and wake-up. See how your rest changes over time.</p><div className="hero-actions"><Button onClick={()=>void logNow(pending?'wake':'bed')}>{pending?<Sunrise size={17}/>:<Moon size={17}/>} {pending?"I'm awake now":'Going to bed now'}</Button><Button kind="soft" onClick={()=>setModal(pending??'new')}><Clock3 size={17}/> {pending?'Edit active night':'Manual entry'}</Button></div>{pending&&<div className="pending-note">In bed since {timeOf(pending.bedtime)} · Night of {fmtDate(pending.sleepDate)}</div>}</div><div className="hero-art" aria-hidden="true"><div className="orb orb1"/><div className="orb orb2"/><div className="moon-crescent"/><span className="star one">✦</span><span className="star two">✦</span></div></div>
      <div className="stat-grid"><Stat tone="purple" icon={<BedDouble size={20}/>} label="Latest time in bed" value={minutesLabel(latest?.bedMinutes??null)} sub={latest?`Night of ${fmtDate(latest.sleepDate)}`:'Awaiting a record'}/><Stat tone="peach" icon={<Moon size={20}/>} label="Adjusted estimate" value={minutesLabel(latest?.estimatedMinutes??null)} sub={`Time in bed minus ${prefs.latencyMinutes} min`}/><Stat tone="mint" icon={<TrendingUp size={20}/>} label="7-day median" value={minutesLabel(sevenMedian===null?null:Math.round(sevenMedian))} sub={`${seven.length} recorded nights`}/><Stat tone="coral" icon={<Activity size={20}/>} label="Outside ideal · 30 days" value={String(missed)} sub={`${ideal} ideal / ${completeRecent.length} completed`}/></div>
@@ -254,7 +257,7 @@ function App(){
     {tab==='settings'&&<><div className="page-heading"><div><div className="eyebrow">PERSONALISE DAYMARK</div><h1>Settings & backup</h1><p>Set your own goals and export data regularly.</p></div><button className="action-outline" onClick={()=>setTheme(t=>t==='light'?'dark':'light')}>{theme==='light'?<Moon size={16}/>:<Sunrise size={16}/>} {theme==='light'?'Dark mode':'Light mode'}</button></div><GoalsSettings notify={notify}/><StorageSafetyPanel/><Settings prefs={prefs} setPrefs={setPrefs} notify={notify}/></>}
    </div>}
    <footer>Your data stays on this device. Back it up regularly.</footer></main>
-  <nav className="mobile-bottom" aria-label="Primary navigation"><button className={tab==='overview'?'selected':''} onClick={()=>nav('overview')}><Home size={20}/><small>Home</small></button><button className={tab==='sleep'?'selected':''} onClick={()=>nav('sleep')}><Moon size={20}/><small>Sleep</small></button><button className={tab==='workout'?'selected':''} onClick={()=>nav('workout')}><Dumbbell size={20}/><small>Workout</small></button><button className={tab==='nutrition'?'selected':''} onClick={()=>nav('nutrition')}><Utensils size={20}/><small>Nutrition</small></button><button className={tab==='settings'?'selected':''} onClick={()=>nav('settings')}><Settings2 size={20}/><small>Settings</small></button></nav>
+  <nav className="mobile-bottom" aria-label="Primary navigation"><button className={tab==='overview'?'selected':''} onClick={()=>nav('overview')}><Home size={20}/><small>Home</small></button><button className={tab==='sleep'?'selected':''} onClick={()=>nav('sleep')}><Moon size={20}/><small>Sleep</small></button><button className={tab==='workout'?'selected':''} onClick={()=>nav('workout')}><Dumbbell size={20}/><small>Workout</small></button><button className={tab==='nutrition'?'selected':''} onClick={()=>nav('nutrition')}><Utensils size={20}/><small>Nutrition</small></button><button className={tab==='skincare'?'selected':''} onClick={()=>nav('skincare')}><Sparkles size={20}/><small>Skincare</small></button><button className={tab==='settings'?'selected':''} onClick={()=>nav('settings')}><Settings2 size={20}/><small>Settings</small></button></nav>
   {modal&&<EntryModal prefs={prefs} existing={modal==='new'?undefined:modal} close={()=>setModal(null)}/>}
   {toast&&<div className="toast"><Check size={17}/>{toast}</div>}
  </div>;

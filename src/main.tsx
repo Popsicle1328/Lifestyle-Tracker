@@ -5,6 +5,7 @@ import App from './App';
 import './styles.css';
 import './styles.polish.css';
 import './styles.sleep-v082.css';
+import './styles.modules-v090.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
  <React.StrictMode><App/></React.StrictMode>

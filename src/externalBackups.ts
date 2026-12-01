@@ -21,7 +21,7 @@ export const rotatedNames=(filenames:string[],keep=5)=>[...new Set(filenames.fil
 export function recordCount(x:unknown){
  if(!x||typeof x!=='object')return 0;
  const data=x as Record<string,unknown>;
- return ['sleep','workoutSessions','workoutSets','cardioIntervals','foodLogs','waterLogs'].reduce((sum,key)=>sum+(Array.isArray(data[key])?(data[key] as unknown[]).length:0),0);
+ return ['sleep','workoutSessions','workoutSets','cardioIntervals','foodLogs','waterLogs','skincare'].reduce((sum,key)=>sum+(Array.isArray(data[key])?(data[key] as unknown[]).length:0),0);
 }
 export const backupHasRecordRegression=(previous:unknown,current:unknown)=>recordCount(previous)>recordCount(current);
 let savedInSession:SavedHandle|null=null;
