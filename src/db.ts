@@ -14,7 +14,7 @@ class DaymarkDB extends Dexie {
   this.version(1).stores({sleep:'id,&sleepDate,bedtime,wakeup,updatedAt',preferences:'id'});
   this.version(2).stores({sleep:'id,&sleepDate,bedtime,wakeup,updatedAt',preferences:'id',exercises:'id,name,category',workoutSessions:'id,date,startedAt,status',workoutSets:'id,sessionId,exerciseId,completedAt',cardioIntervals:'id,sessionId',appMeta:'id'});
   this.version(3).stores({sleep:'id,&sleepDate,bedtime,wakeup,updatedAt',preferences:'id',exercises:'id,name,category',workoutSessions:'id,date,startedAt,status',workoutSets:'id,sessionId,exerciseId,completedAt',cardioIntervals:'id,sessionId',appMeta:'id',foods:'id,name',foodLogs:'id,date,foodId,at',waterLogs:'id,date,at',nutritionPrefs:'id'});
-  this.version(4).stores({sleep:'id,&sleepDate,bedtime,wakeup,updatedAt',preferences:'id',exercises:'id,name,category',workoutSessions:'id,date,startedAt,status',workoutSets:'id,sessionId',appMeta:'id',foods:'id,name',foodLogs:'id,date,foodId,at',waterLogs:'id,date,at',nutritionPrefs:'id',skincare:'date,completedAt'});
+  this.version(4).stores({sleep:'id,&sleepDate,bedtime,wakeup,updatedAt',preferences:'id',exercises:'id,name,category',workoutSessions:'id,date,startedAt,status',workoutSets:'id,sessionId,exerciseId,completedAt',cardioIntervals:'id,sessionId',appMeta:'id',foods:'id,name',foodLogs:'id,date,foodId,at',waterLogs:'id,date,at',nutritionPrefs:'id',skincare:'date,completedAt'});
  }
 }
 export const db=new DaymarkDB();

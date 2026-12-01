@@ -13,9 +13,10 @@ const personalNight:SleepRecord={
  createdAt:stamp,updatedAt:stamp,sourceBed:'manual',sourceWake:'manual',note:'Manually created recovery test'
 };
 
-describe('Daymark environment data protection',()=>{
+describe('Daymark production data protection',()=>{
  beforeAll(async()=>{
-  expect(DB_NAME).toBe(IS_STAGING?'daymark-staging-isolated-v1':'daymark-local-v1');
+  expect(IS_STAGING).toBe(false);
+  expect(DB_NAME).toBe('daymark-local-v1');
   await initializeCatalog();
  });
  afterAll(()=>db.close());
@@ -44,10 +45,10 @@ describe('Daymark environment data protection',()=>{
   expect((await db.foods.get('starter-amul-blueberry-protein-shake'))?.protein).toBe(20);
   if(original)await db.foods.put(original);
  });
- it('backs up only real records with the correct environment label',async()=>{
+ it('backs up only real records using a production environment label',async()=>{
   await db.sleep.add(personalNight);
   const backup=await makeBackup();
-  expect(backup.environment).toBe(IS_STAGING?'staging':'production');
+  expect(backup.environment).toBe('production');
   expect(backup.sleep).toHaveLength(1);
   expect(backup.sleep[0].id).toBe(personalNight.id);
   expect(backup.workoutSessions).toHaveLength(0);
@@ -59,10 +60,9 @@ describe('Daymark environment data protection',()=>{
   expect((await restoreBackup(backup)).sleep).toBe(0);
   expect((await db.sleep.get(personalNight.id))?.note).toBe('Keep my current edit');
  });
- it('rejects backups from the opposite environment',async()=>{
+ it('rejects importing a TEST backup into production',async()=>{
   const backup=await makeBackup();
-  const opposite=IS_STAGING?'production':'staging';
-  await expect(restoreBackup({...backup,environment:opposite})).rejects.toThrow(/backup.*(Test app|Test backup)/i);
+  await expect(restoreBackup({...backup,environment:'staging'})).rejects.toThrow(/backup from the Test app cannot be imported/i);
   await expect(restoreBackup({environment:'production',app:'daymark',schemaVersion:3,sleep:[{id:'broken'}]})).rejects.toThrow();
   expect(await db.sleep.count()).toBe(1);
  });

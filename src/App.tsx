@@ -241,7 +241,7 @@ function App(){
    </div></aside>
   <main className="main"><header className="topbar"><button aria-label="Toggle navigation" className="hamburger" onClick={()=>setShowMobileMenu(v=>!v)}><Menu size={22}/></button>
    <div className="breadcrumbs">DAYMARK <span>/</span> {displayTitle.toUpperCase()}</div><div className="header-right"><button className="header-theme" aria-label="Toggle dark mode" title="Change theme" onClick={()=>setTheme(t=>t==='light'?'dark':'light')}>{theme==='light'?<Moon size={18}/>:<Sunrise size={18}/>}</button><Pill tone="green"><span className="tiny-dot"/> Local-first</Pill><div className="avatar">D</div></div></header>
-   {IS_STAGING&&<div className="daymark-test-banner" role="status"><span>DAYMARK TEST · v{__DAYMARK_VERSION__} · build {__DAYMARK_BUILD_SHA__} · RELEASE BASELINE v0.8.6</span><span>ISOLATED TEST DATA — NOT YOUR RELEASE APP</span></div>}
+
    {!ready?<div className="loading">Opening your journal...</div>:<div className="content">
     {tab==='overview'&&<TodayDashboard sleep={records} sleepPrefs={prefs} onOpen={nav}/>}
     {tab==='workout'&&<WorkoutBoundary onSettings={()=>nav('settings')}><WorkoutTracker notify={notify}/></WorkoutBoundary>}
