@@ -38,6 +38,19 @@ describe('skincare logging, isolation and data safety',()=>{
   await restoreBackup(backup);
   expect((await db.skincare.get(date))?.completedAt).toBe(newer);
  });
+ it('can add and edit historical nights in different months without marking neighboring dates',async()=>{
+  await db.skincare.clear();
+  const older='2026-08-14';
+  const newer='2026-10-03';
+  await db.skincare.put({date:older,completedAt:'2026-12-01T19:00:00.000Z'});
+  await db.skincare.put({date:newer,completedAt:'2026-12-01T19:01:00.000Z'});
+  expect((await db.skincare.get(older))?.date).toBe(older);
+  expect(await db.skincare.get('2026-08-15')).toBeUndefined();
+  await db.skincare.delete(older);
+  expect(await db.skincare.get(older)).toBeUndefined();
+  expect(await db.skincare.get(newer)).toBeDefined();
+  await db.skincare.clear();
+ });
  it('rejects duplicate skincare dates in imported backups',async()=>{
   const b=await makeBackup();
   const invalid={...b,skincare:[{date,completedAt},{date,completedAt}]};

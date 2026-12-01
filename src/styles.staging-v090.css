@@ -140,3 +140,179 @@ html[data-theme='dark'] .section-skincare .nav-item.active,html[data-theme='dark
 .daymark-test-banner{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:8px 10px!important;text-align:center!important;line-height:1.35!important}
 .daymark-test-banner span:first-child{font-weight:850;letter-spacing:.04em;font-size:11px}
 .daymark-test-banner span:last-child{font-size:9px;letter-spacing:.05em}
+
+/* Staging design pass: all four module heroes use the Sleep card as a dimension reference.
+   Sleep artwork, wording and buttons are intentionally unchanged. */
+:root{--daymark-reference-hero-height:250px}
+.sleep-page>.sleep-journal-hero,
+.workout-page>.page-heading.section-hero.daymark-module-hero,
+.nutrition-page>.page-heading.section-hero.daymark-module-hero,
+.skincare-page>.skincare-hero.daymark-module-hero{
+ box-sizing:border-box!important;width:100%!important;height:var(--daymark-reference-hero-height)!important;
+ min-height:var(--daymark-reference-hero-height)!important;max-height:var(--daymark-reference-hero-height)!important;
+ border-radius:19px!important;overflow:hidden!important;
+}
+.workout-page>.page-heading.section-hero.daymark-module-hero,
+.nutrition-page>.page-heading.section-hero.daymark-module-hero,
+.skincare-page>.skincare-hero.daymark-module-hero{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;position:relative!important;
+ isolation:isolate;margin:0 0 18px!important;padding:0!important;box-shadow:none!important;
+}
+.workout-page>.page-heading.section-hero.daymark-module-hero::after,
+.nutrition-page>.page-heading.section-hero.daymark-module-hero::after{display:none!important}
+.daymark-module-hero .daymark-module-hero-copy{
+ box-sizing:border-box;position:relative;z-index:3;display:flex;align-items:flex-start;flex-direction:column;
+ justify-content:center;gap:0;width:100%!important;max-width:min(69%,580px)!important;
+ min-width:0!important;padding:25px 31px!important;
+}
+.daymark-module-hero .daymark-module-kicker{
+ display:block;font-size:10px;line-height:1.3;font-weight:900;letter-spacing:1.75px;
+ color:var(--dm-hero-kicker);white-space:nowrap;
+}
+.daymark-module-hero h1{
+ font-family:Outfit,system-ui,sans-serif!important;font-size:clamp(29px,3.2vw,36px)!important;
+ font-weight:820!important;line-height:1.08!important;letter-spacing:-.9px!important;
+ margin:10px 0 10px!important;color:var(--dm-hero-title)!important;max-width:none!important;
+}
+.daymark-module-hero h1 em{font-style:normal;color:var(--dm-hero-emphasis)}
+.daymark-module-hero p{
+ color:var(--dm-hero-description)!important;font-size:12px!important;line-height:1.55!important;
+ max-width:330px!important;margin:0 0 16px!important;letter-spacing:0!important;
+}
+.daymark-module-hero .daymark-module-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;position:relative;z-index:4}
+.daymark-module-hero .daymark-module-button{
+ border:1px solid var(--dm-hero-button-border);border-radius:11px;min-height:38px;
+ padding:9px 12px;display:inline-flex;gap:7px;align-items:center;justify-content:center;
+ background:var(--dm-hero-button-secondary);color:var(--dm-hero-button-secondary-ink);
+ box-shadow:none;white-space:nowrap;font-size:11px;font-weight:850;line-height:1.1;
+ transition:transform .16s ease,border-color .16s ease,background .16s ease;
+}
+.daymark-module-hero .daymark-module-button.primary{
+ background:var(--dm-hero-button-primary);color:#fff;border-color:transparent;
+ box-shadow:0 6px 14px rgba(25,21,43,.13)
+}
+.daymark-module-hero .daymark-module-button:hover:not(:disabled){transform:translateY(-1px)}
+.daymark-module-hero .daymark-module-button:focus-visible{outline:3px solid var(--dm-hero-emphasis);outline-offset:3px}
+.daymark-module-hero .daymark-module-button:disabled{opacity:.58;cursor:wait}
+.daymark-module-hero .daymark-module-art{
+ position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+}
+.daymark-module-hero .daymark-module-orbit{position:absolute;border-radius:50%;box-sizing:border-box;pointer-events:none}
+.daymark-module-hero .daymark-module-orbit.outer{
+ width:225px;height:225px;right:-64px;top:-72px;
+ border:27px solid var(--dm-hero-orbit-outer);transform:rotate(-21deg);
+}
+.daymark-module-hero .daymark-module-orbit.inner{
+ width:144px;height:144px;right:-12px;top:21px;
+ background:var(--dm-hero-orbit-inner);box-shadow:0 0 0 19px var(--dm-hero-orbit-shadow);
+}
+.daymark-module-hero .daymark-module-glyph{
+ position:absolute;top:38px;right:41px;color:var(--dm-hero-glyph);
+ filter:drop-shadow(0 10px 10px rgba(15,18,38,.08));transform:rotate(-12deg);
+}
+.daymark-module-hero .daymark-module-secondary-glyph{position:absolute;top:104px;right:23px;color:var(--dm-hero-glyph);opacity:.85}
+.daymark-module-hero .daymark-module-spark{position:absolute;top:37px;right:129px;color:var(--dm-hero-spark);font-size:23px;font-weight:300}
+
+.workout-page>.page-heading.section-hero.daymark-module-hero{
+ --dm-hero-title:#543b57;--dm-hero-kicker:#9b5680;--dm-hero-emphasis:#ab60a0;
+ --dm-hero-description:#755b75;--dm-hero-button-primary:#ad5d95;
+ --dm-hero-button-secondary:#fdf5fc;--dm-hero-button-secondary-ink:#865277;--dm-hero-button-border:#e3bcd7;
+ --dm-hero-orbit-outer:rgba(191,113,163,.16);--dm-hero-orbit-inner:rgba(233,184,211,.42);
+ --dm-hero-orbit-shadow:rgba(209,136,184,.12);--dm-hero-glyph:#9b568f;--dm-hero-spark:#c17ba8;
+ background:linear-gradient(111deg,#fbecf7,#f6e8f2 62%,#f8dfeb)!important;border-color:#ebcde1!important;
+}
+.nutrition-page>.page-heading.section-hero.daymark-module-hero{
+ --dm-hero-title:#28534b;--dm-hero-kicker:#398773;--dm-hero-emphasis:#348b7b;
+ --dm-hero-description:#5b7b74;--dm-hero-button-primary:#2c8e77;
+ --dm-hero-button-secondary:#f6fffa;--dm-hero-button-secondary-ink:#377666;--dm-hero-button-border:#b6dccc;
+ --dm-hero-orbit-outer:rgba(90,161,134,.17);--dm-hero-orbit-inner:rgba(161,214,186,.40);
+ --dm-hero-orbit-shadow:rgba(104,182,148,.12);--dm-hero-glyph:#428b77;--dm-hero-spark:#84bda7;
+ background:linear-gradient(110deg,#e7f7f0,#e5f5ef 58%,#d8ece8)!important;border-color:#c9e9dc!important;
+}
+.skincare-page>.skincare-hero.daymark-module-hero{
+ --dm-hero-title:#45375d;--dm-hero-kicker:#8b6db5;--dm-hero-emphasis:#9564cf;
+ --dm-hero-description:#7c708f;--dm-hero-button-primary:#8a67ce;
+ --dm-hero-button-secondary:#fbf6ff;--dm-hero-button-secondary-ink:#805daf;--dm-hero-button-border:#ded0ef;
+ --dm-hero-orbit-outer:rgba(159,123,213,.17);--dm-hero-orbit-inner:rgba(211,173,227,.40);
+ --dm-hero-orbit-shadow:rgba(175,130,209,.12);--dm-hero-glyph:#9270c5;--dm-hero-spark:#ae83d8;
+ background:linear-gradient(110deg,#f0e9fe,#f3eafa 62%,#f9e4f0)!important;border-color:#e6d8f1!important;
+}
+html[data-theme='dark'] .workout-page>.page-heading.section-hero.daymark-module-hero{
+ --dm-hero-title:#fff2fa;--dm-hero-kicker:#f3a6d0;--dm-hero-emphasis:#f0a7d5;
+ --dm-hero-description:#f0d8e8;--dm-hero-button-primary:#b55b9b;
+ --dm-hero-button-secondary:rgba(29,28,43,.45);--dm-hero-button-secondary-ink:#f5e2ee;--dm-hero-button-border:#81627d;
+ --dm-hero-orbit-outer:rgba(222,165,211,.19);--dm-hero-orbit-inner:rgba(194,127,180,.30);
+ --dm-hero-orbit-shadow:rgba(192,116,176,.12);--dm-hero-glyph:#e6a5d1;--dm-hero-spark:#e9a1cd;
+ background:linear-gradient(114deg,#302c44 0%,#383048 58%,#503348 100%)!important;border-color:#655075!important;
+}
+html[data-theme='dark'] .nutrition-page>.page-heading.section-hero.daymark-module-hero{
+ --dm-hero-title:#effff8;--dm-hero-kicker:#9ee8cc;--dm-hero-emphasis:#b2efd9;
+ --dm-hero-description:#cae9dc;--dm-hero-button-primary:#267e6c;
+ --dm-hero-button-secondary:rgba(17,44,40,.48);--dm-hero-button-secondary-ink:#e1f9ef;--dm-hero-button-border:#527e71;
+ --dm-hero-orbit-outer:rgba(139,216,183,.18);--dm-hero-orbit-inner:rgba(113,192,164,.27);
+ --dm-hero-orbit-shadow:rgba(98,178,149,.11);--dm-hero-glyph:#a3ead0;--dm-hero-spark:#b8e7d4;
+ background:linear-gradient(110deg,#203e36,#2c4840 58%,#294155)!important;border-color:#4d7567!important;
+}
+html[data-theme='dark'] .skincare-page>.skincare-hero.daymark-module-hero{
+ --dm-hero-title:#fbf2ff;--dm-hero-kicker:#c9a4f2;--dm-hero-emphasis:#daa9ff;
+ --dm-hero-description:#ecd7f2;--dm-hero-button-primary:#8e65d2;
+ --dm-hero-button-secondary:rgba(39,31,53,.48);--dm-hero-button-secondary-ink:#f0e2ff;--dm-hero-button-border:#755789;
+ --dm-hero-orbit-outer:rgba(181,135,221,.2);--dm-hero-orbit-inner:rgba(169,124,198,.29);
+ --dm-hero-orbit-shadow:rgba(161,115,211,.12);--dm-hero-glyph:#c8a4e5;--dm-hero-spark:#ddbaff;
+ background:linear-gradient(112deg,#30283f,#3c2d4b 59%,#51364d)!important;border-color:#695076!important;
+}
+/* The past-night editor is additive; the same IndexedDB key is used for old and new dates. */
+.skincare-date-tools{display:flex;flex-direction:column;gap:8px;margin-top:17px;padding:13px;border:1px solid var(--care-line);border-radius:12px;background:rgba(138,107,190,.055)}
+.skincare-date-tools label{font-size:11px;font-weight:850;color:var(--care-ink)}
+.skincare-date-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.skincare-date-controls input{flex:1 1 160px;min-width:0;max-width:240px;min-height:39px;padding:7px 11px;color:var(--care-ink);background:transparent;border:1px solid #c9beda;border-radius:10px;font:750 12px system-ui,sans-serif;color-scheme:light}
+.skincare-date-controls button{min-height:39px;padding:8px 15px;border-radius:10px;border:1px solid #d7c9ea;background:#f0e8fc;color:#7653b1;font-size:11px;font-weight:850}
+.skincare-date-tools small{font-size:10px;line-height:1.45;color:var(--care-muted)}
+.skincare-history-panel{border:1px solid var(--care-line);border-radius:18px;padding:22px;background:#fff;min-width:0}
+.skincare-history-head h2{font-size:19px;letter-spacing:-.3px;margin:9px 0 5px;color:var(--care-ink)}
+.skincare-history-head p,.skincare-history-empty{font-size:11px;line-height:1.5;color:var(--care-muted)}
+.skincare-history-list{margin-top:14px;display:grid;gap:7px}
+.skincare-history-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--care-line);border-radius:11px;padding:8px 10px;min-width:0}
+.skincare-history-row button{display:flex;align-items:center;gap:9px;background:none;border:0;color:var(--care-ink);font-size:11px;font-weight:750;padding:5px 3px;text-align:left}
+.skincare-history-row button:first-child{min-width:0;flex:1}
+.skincare-history-row button:first-child svg{color:#9570d7}
+.skincare-history-row .skincare-history-remove{color:#9273ae;white-space:nowrap;flex:none}
+.skincare-history-empty{margin:14px 0 0}
+html[data-theme='dark'] .skincare-date-tools{background:#263043}
+html[data-theme='dark'] .skincare-date-controls input{border-color:#5a5975;color:#eae3ff;color-scheme:dark}
+html[data-theme='dark'] .skincare-date-controls button{background:#413752;border-color:#6b5b83;color:#d9bdf4}
+html[data-theme='dark'] .skincare-history-panel{background:#1b273a;border-color:#45516c}
+html[data-theme='dark'] .skincare-history-row{border-color:#45516c}
+html[data-theme='dark'] .skincare-history-row button{color:#e9e0ff}
+html[data-theme='dark'] .skincare-history-row .skincare-history-remove{color:#d0b2ed}
+html[data-theme='dark'] .skincare-history-head p,html[data-theme='dark'] .skincare-history-empty{color:#b9b4cb}
+#nutrition-food-log,#nutrition-water-log,#skincare-selected-night{scroll-margin-top:85px}
+
+@media(max-width:700px){
+ :root{--daymark-reference-hero-height:250px}
+ .daymark-module-hero .daymark-module-hero-copy{width:100%!important;max-width:100%!important;padding:23px 20px!important}
+ .daymark-module-hero h1{font-size:30px!important;margin:9px 0!important}
+ .daymark-module-hero p{max-width:280px!important;margin:0 0 15px!important}
+ .daymark-module-hero .daymark-module-art{opacity:.7}
+ .daymark-module-hero .daymark-module-orbit.outer{right:-86px;top:-62px;width:218px;height:218px}
+ .daymark-module-hero .daymark-module-orbit.inner{right:-41px;top:25px;width:132px;height:132px}
+ .daymark-module-hero .daymark-module-glyph{right:10px;top:37px;opacity:.53}
+ .daymark-module-hero .daymark-module-secondary-glyph{right:3px;top:106px;opacity:.54}
+ .daymark-module-hero .daymark-module-spark{right:101px;top:30px}
+}
+@media(max-width:360px){
+ :root{--daymark-reference-hero-height:274px}
+ .daymark-module-hero .daymark-module-hero-copy{padding:20px 17px!important}
+ .daymark-module-hero .daymark-module-button{font-size:10px;padding:9px 10px}
+ .daymark-module-hero .daymark-module-actions{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){.daymark-module-hero .daymark-module-button{transition:none}}
+/* The original theme has an important dark heading rule; exceed its specificity. */
+html[data-theme='dark'] .workout-page>.page-heading.section-hero.daymark-module-hero .daymark-module-hero-copy h1,
+html[data-theme='dark'] .nutrition-page>.page-heading.section-hero.daymark-module-hero .daymark-module-hero-copy h1,
+html[data-theme='dark'] .skincare-page>.skincare-hero.daymark-module-hero .daymark-module-hero-copy h1{
+ color:var(--dm-hero-title)!important;
+}
+html[data-theme='dark'] .daymark-module-hero .daymark-module-hero-copy h1 em{
+ color:var(--dm-hero-emphasis)!important;
+}

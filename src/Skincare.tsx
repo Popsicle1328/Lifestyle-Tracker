@@ -1,7 +1,7 @@
-import {useMemo,useState} from 'react';
+import {useMemo,useRef,useState} from 'react';
 import {useLiveQuery} from 'dexie-react-hooks';
-import {addDays,addMonths,format,getDaysInMonth,isAfter,parseISO,startOfDay,startOfMonth,subMonths} from 'date-fns';
-import {CalendarDays,Check,ChevronLeft,ChevronRight,Moon,Sparkles,Undo2} from 'lucide-react';
+import {addDays,addMonths,format,getDaysInMonth,parseISO,startOfMonth,subMonths} from 'date-fns';
+import {CalendarDays,Check,ChevronLeft,ChevronRight,History,Moon,Sparkles,Undo2} from 'lucide-react';
 import {db} from './db';
 import {dateForNight} from './logic';
 
@@ -15,8 +15,10 @@ export default function SkincareTracker({notify,cutoffHour}:Props){
  const [selected,setSelected]=useState(nightOfToday);
  const [viewMonth,setViewMonth]=useState(()=>startOfMonth(parseISO(nightOfToday)));
  const [saving,setSaving]=useState(false);
+ const dateInputRef=useRef<HTMLInputElement>(null);
  const nights=useLiveQuery(()=>db.skincare.toArray(),[],[])??[];
  const completed=useMemo(()=>new Set(nights.map(n=>n.date)),[nights]);
+ const recentCompleted=useMemo(()=>[...nights].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8),[nights]);
  const selectedDone=completed.has(selected);
  const monthTotal=nights.filter(n=>n.date.startsWith(format(viewMonth,'yyyy-MM'))).length;
  const calendarDays=useMemo(()=>{
@@ -28,7 +30,7 @@ export default function SkincareTracker({notify,cutoffHour}:Props){
  const choose=(day:string)=>{setSelected(day);setViewMonth(startOfMonth(parseISO(day)));};
  const toggle=async(day:string)=>{
   if(saving)return;
-  if(isAfter(parseISO(day),startOfDay(parseISO(nightOfToday))))return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(parseISO(day).getTime())||formatDay(parseISO(day))!==day||day>nightOfToday)return;
   setSaving(true);
   try{
    if(completed.has(day)){
@@ -42,22 +44,33 @@ export default function SkincareTracker({notify,cutoffHour}:Props){
   finally{setSaving(false);}
  };
  return <div className="skincare-page">
-  <section className="skincare-hero" aria-label="Skincare tracker introduction">
-   <div className="skincare-hero-copy">
-    <span className="skincare-kicker">A MOMENT FOR YOU</span>
-    <h1>Night-time <em>skincare.</em></h1>
-    <p>One little check-in before you sleep. No complicated routines, no missed-day penalties.</p>
-    <span className="skincare-hero-label"><Moon size={16}/> Your evening ritual</span>
+  <section className="skincare-hero daymark-module-hero" aria-label="Skincare tracker introduction">
+   <div className="skincare-hero-copy daymark-module-hero-copy">
+    <span className="daymark-module-kicker">A MOMENT FOR YOU</span>
+    <h1>Night-time<br/><em>skincare.</em></h1>
+    <p>A small ritual before sleep. Log tonight or catch up on previous nights.</p>
+    <div className="daymark-module-actions">
+     <button type="button" className="daymark-module-button primary" disabled={saving} onClick={()=>void toggle(nightOfToday)}>{completed.has(nightOfToday)?<Undo2 size={16}/>:<Moon size={16}/>} {completed.has(nightOfToday)?'Undo tonight':'Mark tonight done'}</button>
+     <button type="button" className="daymark-module-button secondary" onClick={()=>{dateInputRef.current?.focus();dateInputRef.current?.scrollIntoView({behavior:'smooth',block:'center'})}}><History size={16}/> Past nights</button>
+    </div>
    </div>
-   <div className="skincare-hero-icon" aria-hidden="true"><Sparkles size={74} strokeWidth={1.3}/></div>
+   <div className="daymark-module-art" aria-hidden="true"><span className="daymark-module-orbit outer"/><span className="daymark-module-orbit inner"/><Sparkles className="daymark-module-glyph" size={80} strokeWidth={1.5}/><span className="daymark-module-spark">✦</span></div>
   </section>
   <div className="skincare-summary">
-   <div className="skincare-checkin">
+   <div className="skincare-checkin" id="skincare-selected-night">
     <span className="skincare-micro"><Moon size={15}/> SELECTED NIGHT</span>
-    <h2>{format(parseISO(selected),'EEEE, d MMMM')}</h2>
-    <p>{selectedDone?'Your skincare was logged for this night.':'This night is unmarked until you say it was done.'}</p>
+    <h2>{format(parseISO(selected),'EEEE, d MMMM yyyy')}</h2>
+    <p>{selectedDone?'Skincare completed for this night. You can undo it if needed.':'This night is unmarked. You can log it now or leave it gray.'}</p>
+    <div className="skincare-date-tools">
+     <label htmlFor="skincare-edit-date">Add or edit a past night</label>
+     <div className="skincare-date-controls">
+      <input ref={dateInputRef} id="skincare-edit-date" aria-label="Choose a skincare night to add or edit" type="date" max={nightOfToday} value={selected} onChange={event=>{const value=event.target.value;if(/^\d{4}-\d{2}-\d{2}$/.test(value)&&value<=nightOfToday)choose(value)}}/>
+      <button type="button" onClick={()=>choose(nightOfToday)}>Tonight</button>
+     </div>
+     <small>Choose any previous date, then mark it completed or undo the entry. Unmarked nights stay gray.</small>
+    </div>
     <button type="button" className={'skincare-toggle '+(selectedDone?'remove':'')} onClick={()=>void toggle(selected)} disabled={saving||selected>nightOfToday}>
-     {selectedDone?<><Undo2 size={18}/> Undo completion</>:<><Check size={18}/> Mark skincare done</>}
+     {selectedDone?<><Undo2 size={18}/> Remove completion</>:<><Check size={18}/> Mark skincare done</>}
     </button>
    </div>
    <div className="skincare-month-count">
@@ -88,6 +101,11 @@ export default function SkincareTracker({notify,cutoffHour}:Props){
     })}
    </div>
    <div className="skincare-legend"><span><i className="skincare-legend-gray"/> Not marked</span><span><i className="skincare-legend-done"/> Skincare done</span></div>
+  </section>
+  <section className="skincare-history-panel" aria-label="Previous skincare logs">
+   <div className="skincare-history-head"><span className="skincare-micro"><History size={15}/> LOGGED NIGHTS</span><h2>Recent completions</h2><p>Edit a date using the calendar above, or remove an entry directly.</p></div>
+   {recentCompleted.length===0?<p className="skincare-history-empty">No skincare nights logged yet. Pick an old date to add one.</p>:
+    <div className="skincare-history-list">{recentCompleted.map(night=><div className="skincare-history-row" key={night.date}><button type="button" onClick={()=>choose(night.date)}><Check size={15}/><span>{format(parseISO(night.date),'EEE, d MMM yyyy')}</span></button><button type="button" className="skincare-history-remove" disabled={saving} aria-label={`Remove skincare for ${night.date}`} onClick={()=>void toggle(night.date)}><Undo2 size={15}/> Undo</button></div>)}</div>}
   </section>
  </div>;
 }
